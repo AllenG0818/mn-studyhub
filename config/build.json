@@ -1,0 +1,42 @@
+{
+  "$schema": "mnhub.config.build/1",
+  "description": "构建阶段与已落地能力声明。build.py 把它写入 template.json 的 versions.features；tools/check.py 只校验已声明为 true 的能力，避免把计划功能写成已实现。",
+  "stage": 3,
+  "baseline": "release/学习中枢一体化-0.7.12-文档中心与AI比对.mntemplate",
+  "output": {
+    "template": "release/学习中枢一体化-0.8.11-目录层级强化v1.5.mntemplate",
+    "addons": {
+      "com.allen.studyhub": "release/学习中枢-0.8.11-目录层级强化v1.5.mnaddon",
+      "com.allen.quiz": "release/刷题-0.9.62-目录层级强化v1.5.mnaddon",
+      "vocab.recite": "release/背诵助手-0.2.24-目录层级强化v1.5.mnaddon"
+    }
+  },
+  "features": {
+    "unifiedCommonSource": true,
+    "unifiedBuild": true,
+    "unifiedVersions": true,
+    "automatedChecks": true,
+    "engineeringInTemplate": true,
+    "unifiedApiLayer": true,
+    "nativeWriteVerification": true,
+    "nativeAddonContract": true,
+    "schemaEnvelope": true,
+    "deleteTombstone": true,
+    "conflictPreview": true,
+    "importBackupRestore": true,
+    "packageValidation": true,
+    "relayAck": true,
+    "relayRetry": true,
+    "relayIdempotency": true,
+    "relayOfflineRecovery": true,
+    "relayScanOptimization": true,
+    "aiWriteVerification": true,
+    "aiStatsSeparation": true,
+    "schemaMigration": false,
+    "storageQuota": true,
+    "privacyBoundary": true,
+    "uiDesignSystem": false,
+    "i18nComplete": false,
+    "docsCenterSync": false
+  }
+}

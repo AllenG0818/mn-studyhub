@@ -1,0 +1,510 @@
+/* ============================================================
+   MN UI 0.8.0 · 第六阶段第二步【已确认并落地】导航 / 右栏 / 收纳样式
+   ------------------------------------------------------------
+   四项设计决策（用户 2026-11-14 确认）在本文件的落点：
+   1. 收纳清单 §3.1：6 个主 tab / 顶栏主操作 / 侧栏「常用」2 项常显；
+      低频工具不删除、不移动，只做次级视觉降级并归入「更多工具」分组；
+      真正可折叠的「更多」分组落在新增右栏（次要信息），展开可逆。
+   2. 左侧导航折叠 = A 零侵入：只接管现有节点并调整视觉，不移动任何
+      既有按钮、不改事件绑定与业务逻辑；不引入 MutationObserver、
+      不做 DOM 重新包装。样式只用 CSS 选择既有节点，不生成结构。
+   3. 860px 断点 = 60px 图标方案（不保留 188px 文字按钮布局）：
+      文字视觉隐藏但保留在 DOM，::before 显示图标，::after + data-mn-tip
+      提供悬停提示，title / aria-label 由只读脚本补全（见 mn-ui-nav.js）。
+   4. 右栏 = 只读镜像当前 DOM + 空状态：本文件只提供版式，不产生任何
+      统计数字；内容由 mn-ui-nav.js 从既有 DOM 的真实文本派生，读不到
+      就显示空状态。不改业务数据 / 存储 / 同步逻辑。
+
+   功能性保护（用户硬约束「最终效果不能影响其功能性」）：
+   1. 不改任何既有 id / class / data-act / 按钮文本 / 事件；不改业务 JS、
+      不覆盖全局变量、不拦截事件、不读写 localStorage、不发网络请求、
+      不改窗口尺寸与拖拽句柄、不改 Star-Relay 通信协议。
+   2. 新增节点一律使用 mn- 前缀与 data-mn-* 属性，绝不带 data-act，
+      避免被基线 document 级 [data-act] 事件委托误接管。
+   3. 「收起」= 分组折叠，不是删除：被收纳的入口始终留在 DOM，
+      展开后全部可见、可点击、原 action 原样工作；一键全部展开。
+   4. 新增节点默认 display:none，只在 dashboard 视图且显式开启时出现；
+      切到其它页面 / 沉浸模式 / 窗口不足时自动恢复 0.7.12 两栏，
+      其它页面的 0.7.12 布局与业务零影响。
+   5. 保留 --mn-drag-h 顶部拖拽区、#resize-handle、data-side /
+      data-immersive / data-glass 等原有状态开关的全部语义。
+   6. 三插件共用同一份主源码：具备 .body-grid + #tabs 的学习中枢呈现
+      三栏；刷题 / 背诵助手由只读脚本标记 data-mn-layout="drawer"，
+      右栏降级为可关闭的浮层抽屉，默认不出现，绝不改动其既有布局。
+   ============================================================ */
+
+/* 基线部分样式显式 display 会压过 HTML hidden，先补兜底 */
+[hidden] { display: none !important; }
+
+/* ---- 新增节点默认不出现：作用域之外完全不影响 0.7.12 ---- */
+.mn-ctx,
+.mn-ctx-restore { display: none; }
+
+/* ============================================================
+   1. 三层布局 232px / 1fr / 296px（仅具备三栏 DOM 的学习中枢）
+   ============================================================ */
+html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"]) .body-grid {
+  grid-template-columns: var(--mn-sidebar-w) minmax(0, 1fr) var(--mn-context-w);
+  gap: var(--mn-sp-4);
+}
+/* 右栏关闭：右栏节点不占位，回到两栏 */
+html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-mn-ctx="off"] .body-grid {
+  grid-template-columns: var(--mn-sidebar-w) minmax(0, 1fr);
+}
+/* 侧栏关闭（原 side-toggle 语义不变）：主区 + 右栏 */
+html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-side="off"] .body-grid {
+  grid-template-columns: minmax(0, 1fr) var(--mn-context-w);
+}
+/* 两者都关闭 */
+html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-side="off"][data-mn-ctx="off"] .body-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-mn-ctx="on"] .mn-ctx {
+  display: block;
+}
+html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-mn-ctx="off"] .mn-ctx-restore {
+  display: flex;
+}
+
+/* ============================================================
+   1b. 抽屉模式（刷题 / 背诵助手：没有 .body-grid，不套三栏）
+   右栏默认隐藏，只有显式点开才浮出；不改任何既有容器的布局
+   ============================================================ */
+html[data-mn-layout="drawer"][data-mn-ctx="on"] .mn-ctx {
+  display: block;
+  position: fixed;
+  right: var(--mn-sp-3);
+  top: calc(var(--mn-drag-h) + var(--mn-sp-3));
+  z-index: 60;
+  width: var(--mn-context-w);
+  max-height: calc(100vh - var(--mn-drag-h) - 88px);
+}
+html[data-mn-layout="drawer"] .mn-ctx-restore {
+  position: fixed;
+  right: 0; top: 46%;
+  z-index: 60;
+}
+html[data-mn-layout="drawer"][data-mn-ctx="off"] .mn-ctx-restore { display: flex; }
+
+/* ============================================================
+   2. 左侧导航：控件层玻璃 + 分组层级（A 方案：只改视觉属性）
+   ============================================================ */
+html[data-mn-view="dashboard"]:not([data-immersive="on"]) .side {
+  background: var(--mn-glass-bg);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg);
+  box-shadow: var(--mn-shadow-md);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  padding: var(--mn-sp-3);
+  color: var(--mn-text);
+  font-family: var(--mn-font);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]) .side {
+    background: var(--mn-surface);
+  }
+}
+html[data-mn-view="dashboard"] .side-card {
+  background: var(--mn-surface);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-md);
+  box-shadow: var(--mn-shadow-sm);
+  padding: var(--mn-sp-3);
+  margin-bottom: var(--mn-sp-3);
+}
+html[data-mn-view="dashboard"] .side-head {
+  color: var(--mn-text);
+  letter-spacing: -.01em;
+}
+html[data-mn-view="dashboard"] .side-head .sh-b {
+  color: var(--mn-accent);
+  background: var(--mn-accent-soft);
+  font-variant-numeric: tabular-nums;
+}
+html[data-mn-view="dashboard"] .side-seg {
+  background: var(--mn-surface-2);
+  border: 1px solid var(--mn-border);
+}
+html[data-mn-view="dashboard"] .side-seg button {
+  color: var(--mn-text-2);
+  transition: background var(--mn-dur-fast) var(--mn-ease),
+              color var(--mn-dur-fast) var(--mn-ease);
+}
+html[data-mn-view="dashboard"] .side-seg button.on {
+  background: var(--mn-surface);
+  color: var(--mn-accent);
+  box-shadow: var(--mn-shadow-sm);
+}
+html[data-mn-view="dashboard"] .side-provider {
+  color: var(--mn-text-2);
+  border-radius: var(--mn-r-sm);
+}
+html[data-mn-view="dashboard"] .side-provider:hover {
+  background: var(--mn-accent-soft);
+}
+html[data-mn-view="dashboard"] .side-provider .sp-s {
+  color: var(--mn-text-3);
+}
+
+/* 分组标题（新增节点，原型里用于说明信息架构；产品侧不插入既有容器） */
+.mn-side-label {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-sp-2);
+  margin: var(--mn-sp-2) var(--mn-sp-2) var(--mn-sp-1);
+  color: var(--mn-text-3);
+  font-size: var(--mn-fs-caption);
+  font-weight: var(--mn-fw-semibold);
+  letter-spacing: .06em;
+}
+.mn-side-label::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--mn-hairline);
+}
+
+/* A 方案：低频工具原位视觉降级（不移动、不隐藏、不删除） */
+html[data-mn-view="dashboard"] #side button[data-mn-tier="low"] {
+  background: var(--mn-surface-2);
+  border-color: var(--mn-border);
+  color: var(--mn-text-2);
+  box-shadow: none;
+}
+html[data-mn-view="dashboard"] #side button[data-mn-tier="low"]:hover {
+  background: var(--mn-accent-soft);
+  color: var(--mn-accent);
+}
+
+/* ============================================================
+   3. 低频功能收纳（收起 ≠ 删除）
+   · 折叠控件与容器都是新增节点，属性前缀 data-mn-
+   · 右栏「更多」只收纳新增的次要信息块，不移动任何既有按钮
+   ============================================================ */
+.mn-disclosure {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-sp-2);
+  width: 100%;
+  margin: var(--mn-sp-1) 0 var(--mn-sp-2);
+  padding: var(--mn-sp-2) var(--mn-sp-3);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm);
+  background: var(--mn-surface-2);
+  color: var(--mn-text-2);
+  font: var(--mn-fs-caption) / 1.4 var(--mn-font);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--mn-dur-fast) var(--mn-ease),
+              color var(--mn-dur-fast) var(--mn-ease);
+}
+.mn-disclosure:hover { background: var(--mn-accent-soft); color: var(--mn-accent); }
+.mn-disclosure::before {
+  content: "";
+  width: 6px; height: 6px; flex: none;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--mn-dur-fast) var(--mn-ease);
+}
+.mn-disclosure[aria-expanded="true"]::before { transform: rotate(45deg); }
+.mn-disclosure .mn-disclosure__count {
+  margin-left: auto;
+  color: var(--mn-text-3);
+  font-variant-numeric: tabular-nums;
+}
+.mn-fold {
+  margin: 0 0 var(--mn-sp-2);
+  padding: var(--mn-sp-2);
+  border: 1px dashed var(--mn-border-strong);
+  border-radius: var(--mn-r-sm);
+  background: var(--mn-surface-2);
+}
+.mn-fold .btn { width: 100%; text-align: center; }
+
+/* ============================================================
+   4. 右侧上下文面板（新增节点，内容层不透明）
+   只读镜像 + 空状态：这里只定义版式，不写任何示意 / 伪造数据
+   ============================================================ */
+.mn-ctx {
+  position: sticky;
+  top: var(--mn-sp-2);
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg);
+  background: var(--mn-surface);
+  box-shadow: var(--mn-shadow-md);
+  color: var(--mn-text);
+  font-family: var(--mn-font);
+  font-size: var(--mn-fs-footnote);
+  font-variant-numeric: tabular-nums;
+}
+.mn-ctx__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--mn-sp-2);
+  padding: var(--mn-sp-3) var(--mn-sp-4);
+  background: var(--mn-glass-bg-strong);
+  border-bottom: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg) var(--mn-r-lg) 0 0;
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mn-ctx__head { background: var(--mn-surface); }
+}
+.mn-ctx__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--mn-fs-callout);
+  font-weight: var(--mn-fw-semibold);
+  letter-spacing: -.01em;
+}
+.mn-ctx__hint {
+  display: block;
+  color: var(--mn-text-3);
+  font-size: var(--mn-fs-caption);
+  font-weight: var(--mn-fw-regular, 400);
+}
+.mn-icon-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px; height: 26px;
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-xs);
+  background: var(--mn-surface);
+  color: var(--mn-text-2);
+  font-size: var(--mn-fs-body);
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--mn-dur-fast) var(--mn-ease),
+              color var(--mn-dur-fast) var(--mn-ease);
+}
+.mn-icon-btn:hover { background: var(--mn-accent-soft); color: var(--mn-accent); }
+.mn-ctx__body { padding: var(--mn-sp-3) var(--mn-sp-4) var(--mn-sp-6); }
+.mn-ctx__block { margin-bottom: var(--mn-sp-4); }
+.mn-ctx__block:last-child { margin-bottom: 0; }
+.mn-ctx__label {
+  display: block;
+  margin-bottom: var(--mn-sp-2);
+  color: var(--mn-text-3);
+  font-size: var(--mn-fs-caption);
+  font-weight: var(--mn-fw-semibold);
+  letter-spacing: .05em;
+}
+.mn-ctx__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mn-sp-2);
+  padding: var(--mn-sp-2) 0;
+  border-bottom: 1px solid var(--mn-hairline);
+}
+.mn-ctx__row:last-child { border-bottom: 0; }
+.mn-ctx__row span:first-child { color: var(--mn-text-2); }
+.mn-ctx__row strong { font-weight: var(--mn-fw-semibold); }
+.mn-ctx__note {
+  color: var(--mn-text-3);
+  font-size: var(--mn-fs-caption);
+  line-height: 1.6;
+}
+.mn-ctx__mirror {
+  color: var(--mn-text);
+  line-height: 1.6;
+  word-break: break-word;
+}
+.mn-chips { display: flex; flex-wrap: wrap; gap: var(--mn-sp-1); }
+.mn-chip {
+  padding: 3px var(--mn-sp-2);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-pill);
+  background: var(--mn-surface-2);
+  color: var(--mn-text-2);
+  font-size: var(--mn-fs-caption);
+}
+.mn-chip.is-accent {
+  border-color: transparent;
+  background: var(--mn-accent-soft);
+  color: var(--mn-accent);
+}
+.mn-empty-mini {
+  padding: var(--mn-sp-3);
+  border: 1px dashed var(--mn-border);
+  border-radius: var(--mn-r-sm);
+  color: var(--mn-text-3);
+  font-size: var(--mn-fs-caption);
+  text-align: center;
+  line-height: 1.6;
+}
+/* 右栏隐藏后的恢复入口：避开右下角 #resize-handle */
+.mn-ctx-restore {
+  position: fixed;
+  right: 0; top: 46%;
+  z-index: 70;
+  align-items: center;
+  gap: var(--mn-sp-1);
+  padding: var(--mn-sp-2) var(--mn-sp-2) var(--mn-sp-2) var(--mn-sp-3);
+  border: 1px solid var(--mn-border);
+  border-right: 0;
+  border-radius: var(--mn-r-sm) 0 0 var(--mn-r-sm);
+  background: var(--mn-glass-bg-strong);
+  box-shadow: var(--mn-shadow-md);
+  color: var(--mn-text-2);
+  font: var(--mn-fs-caption) / 1.3 var(--mn-font);
+  cursor: pointer;
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mn-ctx-restore { background: var(--mn-surface); }
+}
+.mn-ctx-restore:hover { color: var(--mn-accent); }
+
+/* ============================================================
+   5. 自适应：1180 收右栏 / 860 侧栏 60px 图标化 / 680 单栏横向图标条
+   只隐藏新增节点，既有入口始终保持可见、可点击
+   ============================================================ */
+@media (max-width: 1180px) {
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"]) .body-grid,
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-mn-ctx="off"] .body-grid,
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-side="off"] .body-grid {
+    grid-template-columns: var(--mn-sidebar-w) minmax(0, 1fr);
+  }
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-side="off"] .body-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-mn-view="dashboard"] .mn-ctx,
+  html[data-mn-view="dashboard"] .mn-ctx-restore { display: none; }
+}
+
+/* ---- 860px：60px 图标方案（决策 3，不保留 188px 文字按钮布局） ---- */
+@media (max-width: 860px) {
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"]) .body-grid,
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-mn-ctx="off"] .body-grid {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: var(--mn-sp-3);
+  }
+  html[data-mn-view="dashboard"] #side {
+    width: 60px;
+    padding: var(--mn-sp-1);
+    /* 基线 .side 的 overflow-y:auto 会裁剪图标按钮右侧的悬停提示；
+       860 图标列下改为可见，保证 tooltip 真正可用（只改视觉属性） */
+    overflow: visible;
+  }
+  /* 只保留入口按钮本身；文字仍在 DOM，仅视觉隐藏 */
+  html[data-mn-view="dashboard"] #side .side-head,
+  html[data-mn-view="dashboard"] #side .side-seg,
+  html[data-mn-view="dashboard"] #side .side-provider,
+  html[data-mn-view="dashboard"] #side .mn-side-label,
+  html[data-mn-view="dashboard"] #side .mn-disclosure { display: none; }
+  html[data-mn-view="dashboard"] #side .side-card {
+    padding: 0;
+    margin: 0 0 var(--mn-sp-1);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  html[data-mn-view="dashboard"] #side button[data-act] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    margin: 0;
+    padding: 0;
+    font-size: 0;              /* 文本视觉隐藏，但仍留在 DOM 供读屏器读取 */
+    border: 1px solid var(--mn-border);
+    border-radius: var(--mn-r-sm);
+    background: var(--mn-surface);
+    color: var(--mn-text-2);
+    cursor: pointer;
+  }
+  html[data-mn-view="dashboard"] #side button[data-act]::before {
+    font-size: var(--mn-fs-body);
+    line-height: 1;
+    color: var(--mn-accent);
+  }
+  /* 图标映射：不依赖运行时脚本，脚本失败时图标仍在 */
+  html[data-mn-view="dashboard"] #side button[data-act="refresh-cards"]::before { content: "⟳"; }
+  html[data-mn-view="dashboard"] #side button[data-act="go-focus"]::before { content: "⏱"; }
+  html[data-mn-view="dashboard"] #side button[data-act="win-open-settings"]::before { content: "⤢"; }
+  html[data-mn-view="dashboard"] #side button[data-act="tutorial"]::before { content: "?"; }
+  html[data-mn-view="dashboard"] #side button[data-act="theme"]::before { content: "◐"; }
+  html[data-mn-view="dashboard"] #side button[data-act="close-hub"]::before { content: "×"; }
+  /* 必要的悬停提示：data-mn-tip 由只读脚本从既有文本补齐，不伪造文案 */
+  html[data-mn-view="dashboard"] #side button[data-act]::after {
+    content: attr(data-mn-tip);
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 80;
+    white-space: nowrap;
+    padding: 5px var(--mn-sp-2);
+    border: 1px solid var(--mn-border);
+    border-radius: var(--mn-r-xs);
+    background: var(--mn-glass-bg-strong);
+    box-shadow: var(--mn-shadow-md);
+    color: var(--mn-text);
+    font-size: var(--mn-fs-caption);
+    line-height: 1.4;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mn-dur-fast) var(--mn-ease);
+  }
+  html[data-mn-view="dashboard"] #side button[data-act]:hover::after,
+  html[data-mn-view="dashboard"] #side button[data-act]:focus-visible::after { opacity: 1; }
+  html[data-mn-view="dashboard"] #side button[data-act]:focus-visible {
+    outline: 2px solid var(--mn-accent);
+    outline-offset: 1px;
+  }
+}
+
+@media (max-width: 680px) {
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"]) .body-grid,
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-mn-ctx="off"] .body-grid,
+  html[data-mn-view="dashboard"]:not([data-immersive="on"]):not([data-mn-layout="drawer"])[data-side="off"] .body-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 单栏下侧栏变为横向图标条，入口一个不删 */
+  html[data-mn-view="dashboard"] #side {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mn-sp-1);
+    width: auto;
+  }
+  html[data-mn-view="dashboard"] #side .side-card {
+    display: contents;
+  }
+  html[data-mn-view="dashboard"] #side button[data-act] {
+    width: 40px;
+    flex: none;
+  }
+  html[data-mn-view="dashboard"] #side button[data-act]::after {
+    left: 0; top: calc(100% + 6px);
+    transform: none;
+  }
+}
+
+/* ============================================================
+   6. 减少动效：与 tokens 的全局约定一致
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .mn-disclosure, .mn-disclosure::before, .mn-icon-btn,
+  html[data-mn-view="dashboard"] .side-seg button,
+  html[data-mn-view="dashboard"] #side button[data-act]::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

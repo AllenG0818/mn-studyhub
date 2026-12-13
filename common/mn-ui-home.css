@@ -1,0 +1,356 @@
+/* ============================================================
+   MN UI 0.8.0 · 第六阶段第一步：学习中枢首页视觉层
+   ------------------------------------------------------------
+   硬约束（任务书 §21 + 用户追加「最终效果不能影响其功能性」）：
+   1. 只在 html[data-mn-view="dashboard"] 作用域生效，切到其它页自动失效；
+      作用域属性由 common/mn-ui-view.js 维护，不拦截任何事件。
+   2. 只允许改视觉属性：color / background / border / box-shadow /
+      border-radius / font-* / letter-spacing / padding / margin / transition /
+      backdrop-filter（材质）。
+      禁止出现 display / position / overflow / pointer-events / visibility /
+      z-index / content / width / height / grid-* 变更，也禁止隐藏任何节点。
+   3. 不删旧变量：在 #main 上把 --text / --panel 等旧变量重映射到 --mn-*，
+      首页之外的页面继续消费 0.7.12 原值，实现逐块迁移而非全量重写。
+   4. 不改业务 JS、不改 id / class / data-act / title / aria-label，
+      不覆盖任何按钮文本（主题按钮由 applyTheme() 维护）。
+   5. 图标替换、导航 / 右栏、其它页面属于第 2~7 步，本文件不涉及。
+   ============================================================ */
+
+/* ---- 首页作用域：旧变量别名映射（兼容旧业务 CSS，不删除任何旧变量） ---- */
+html[data-mn-view="dashboard"] #main {
+  --bg: var(--mn-bg);
+  --panel: var(--mn-surface);
+  --panel-2: var(--mn-surface-2);
+  --text: var(--mn-text);
+  --muted: var(--mn-text-2);
+  --line: var(--mn-border);
+  --line-strong: var(--mn-border-strong);
+  --line-soft: var(--mn-border);
+  --accent: var(--mn-accent);
+  --accent-soft: var(--mn-accent-soft);
+  --ok: var(--mn-ok);
+  --ok-soft: var(--mn-ok-soft);
+  --warn: var(--mn-warn);
+  --warn-soft: var(--mn-warn-soft);
+  --danger: var(--mn-danger);
+  --danger-soft: var(--mn-danger-soft);
+  --quiz: var(--mn-quiz);
+  --vocab: var(--mn-vocab);
+  --card-bg: var(--mn-surface);
+  --shadow: var(--mn-shadow-sm);
+  --shadow-soft: var(--mn-shadow-sm);
+  --radius: var(--mn-r-lg);
+  font-family: var(--mn-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--mn-text);
+}
+
+/* 页面底：低饱和中性，去掉 0.7.12 的蓝紫渐变。切页后属性变化，其它页面不受影响。 */
+html[data-mn-view="dashboard"] body {
+  background: var(--mn-bg);
+  color: var(--mn-text);
+  font-family: var(--mn-font);
+}
+html[data-mn-view="dashboard"][data-theme="dark"] body {
+  background: var(--mn-bg);
+  color: var(--mn-text);
+}
+
+/* ---- 内容层：卡片一律不透明（明确覆盖 data-glass="on" 的旧玻璃卡片） ---- */
+html[data-mn-view="dashboard"] #main .card,
+html[data-mn-view="dashboard"] #main .hk,
+html[data-mn-view="dashboard"] #main .today-card,
+html[data-mn-view="dashboard"] #main .pane,
+html[data-mn-view="dashboard"] #main .kpi,
+html[data-mn-view="dashboard"] #main .tg,
+html[data-mn-view="dashboard"] #main .viewbar {
+  background: var(--mn-surface);
+  border-color: var(--mn-border);
+  border-radius: var(--mn-r-lg);
+  box-shadow: var(--mn-shadow-sm);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-mn-view="dashboard"] #main .card,
+html[data-mn-view="dashboard"] #main .pane {
+  padding: var(--mn-sp-5);
+}
+
+/* ---- 顶部四项大数字：统一字阶、等宽数字、层次分明的标签 ---- */
+html[data-mn-view="dashboard"] #main .hk {
+  padding: var(--mn-sp-5) var(--mn-sp-4);
+  border-top: 2px solid var(--mn-accent-soft-2);
+}
+html[data-mn-view="dashboard"] #main .hk .n {
+  font-size: var(--mn-fs-title1);
+  font-weight: var(--mn-fw-semibold);
+  letter-spacing: -.03em;
+  line-height: var(--mn-lh-tight);
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+html[data-mn-view="dashboard"] #main .hk .l {
+  font-size: var(--mn-fs-body);
+  font-weight: var(--mn-fw-medium);
+  color: var(--mn-text-2);
+}
+html[data-mn-view="dashboard"] #main .hk .s {
+  font-size: var(--mn-fs-footnote);
+  color: var(--mn-text-3);
+}
+html[data-mn-view="dashboard"] #main .hk.q .n { color: var(--mn-quiz); }
+html[data-mn-view="dashboard"] #main .hk.v .n { color: var(--mn-vocab); }
+html[data-mn-view="dashboard"] #main .hk.ok .n { color: var(--mn-ok); }
+
+/* ---- 今日检测 ---- */
+html[data-mn-view="dashboard"] #main .today-head .tt {
+  font-size: var(--mn-fs-title3);
+  font-weight: var(--mn-fw-semibold);
+  letter-spacing: -.01em;
+  color: var(--mn-text);
+}
+html[data-mn-view="dashboard"] #main .tg {
+  background: var(--mn-surface-2);
+  border-radius: var(--mn-r-md);
+  padding: var(--mn-sp-4) var(--mn-sp-2);
+}
+html[data-mn-view="dashboard"] #main .tg .n {
+  font-size: var(--mn-fs-title2);
+  font-weight: var(--mn-fw-semibold);
+  letter-spacing: -.02em;
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+html[data-mn-view="dashboard"] #main .tg .l {
+  font-size: var(--mn-fs-footnote);
+  color: var(--mn-text-3);
+}
+
+/* ---- 控件层：信息条 / 分段控件用玻璃，内容文字保持清晰 ---- */
+html[data-mn-view="dashboard"] #main .banner {
+  background: var(--mn-ok-soft);
+  border-color: var(--mn-border);
+  border-left-color: var(--mn-ok);
+  border-radius: var(--mn-r-md);
+  color: var(--mn-text-2);
+  font-size: var(--mn-fs-body);
+  line-height: var(--mn-lh-body);
+}
+html[data-mn-view="dashboard"] #main .banner.warn {
+  background: var(--mn-warn-soft);
+  border-left-color: var(--mn-warn);
+}
+html[data-mn-view="dashboard"] #main .viewbar {
+  background: var(--mn-glass-bg);
+  -webkit-backdrop-filter: var(--mn-glass-blur);
+  backdrop-filter: var(--mn-glass-blur);
+  box-shadow: var(--mn-shadow-md);
+  padding: var(--mn-sp-3) var(--mn-sp-4);
+}
+html[data-mn-view="dashboard"] #main .viewbar .vl {
+  font-size: var(--mn-fs-body);
+  font-weight: var(--mn-fw-semibold);
+  color: var(--mn-text);
+}
+html[data-mn-view="dashboard"] #main .viewbar .vs {
+  font-size: var(--mn-fs-footnote);
+  color: var(--mn-text-3);
+}
+html[data-mn-view="dashboard"] #main .seg {
+  background: var(--mn-surface-3);
+  border-color: var(--mn-border);
+  border-radius: var(--mn-r-sm);
+}
+html[data-mn-view="dashboard"] #main .seg button {
+  color: var(--mn-text-2);
+  font-size: var(--mn-fs-footnote);
+  border-radius: var(--mn-r-xs);
+  transition: background-color var(--mn-dur-fast) var(--mn-ease),
+              color var(--mn-dur-fast) var(--mn-ease),
+              box-shadow var(--mn-dur-fast) var(--mn-ease);
+}
+html[data-mn-view="dashboard"] #main .seg button.on {
+  background: var(--mn-surface);
+  color: var(--mn-accent);
+  box-shadow: var(--mn-shadow-sm);
+}
+
+/* 不支持 backdrop-filter 时，玻璃层退化为不透明面（保证文字可读性） */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-mn-view="dashboard"] #main .viewbar,
+  html[data-mn-view="dashboard"] .side,
+  html[data-mn-view="dashboard"] .topbar {
+    background: var(--mn-surface);
+  }
+}
+
+/* ---- 外壳视觉衔接（仅首页作用域内统一深浅色变量，不改结构 / 不改入口） ----
+   侧栏与顶栏的结构改造属于第 2 步；这里只避免「首页已是新深色、旁边还是旧浅色」
+   的割裂，全部为颜色 / 材质替换，导航保持玻璃、目录卡保持不透明。 */
+html[data-mn-view="dashboard"] .side,
+html[data-mn-view="dashboard"] .topbar {
+  background: var(--mn-glass-bg);
+  border-color: var(--mn-border);
+  box-shadow: var(--mn-shadow-md);
+}
+html[data-mn-view="dashboard"] .side-card {
+  background: var(--mn-surface);
+  border-color: var(--mn-border);
+  box-shadow: var(--mn-shadow-sm);
+  color: var(--mn-text);
+}
+html[data-mn-view="dashboard"] .side-head .sh-t,
+html[data-mn-view="dashboard"] .side-provider .sp-n {
+  color: var(--mn-text);
+}
+html[data-mn-view="dashboard"] .side-head .sh-b,
+html[data-mn-view="dashboard"] .side-provider .sp-s,
+html[data-mn-view="dashboard"] .tb-meta {
+  color: var(--mn-text-3);
+}
+html[data-mn-view="dashboard"] .tabs {
+  background: var(--mn-surface-3);
+  border-color: var(--mn-border);
+}
+html[data-mn-view="dashboard"] .tabs button {
+  color: var(--mn-text-2);
+}
+html[data-mn-view="dashboard"] .tabs button.on {
+  background: var(--mn-surface);
+  color: var(--mn-accent);
+}
+html[data-mn-view="dashboard"] .side-seg button,
+html[data-mn-view="dashboard"] .tb-ico {
+  color: var(--mn-text-2);
+}
+html[data-mn-view="dashboard"] .side-seg button.on {
+  color: var(--mn-accent);
+}
+html[data-mn-view="dashboard"] .side-card .btn.primary {
+  background: var(--mn-accent);
+  border-color: var(--mn-accent);
+  color: var(--mn-on-accent);
+}
+
+/* ---- 分析面板：标题层级 / KPI / 图例 / 说明文字 ---- */
+html[data-mn-view="dashboard"] #main .pane.quiz { border-top-color: var(--mn-quiz); }
+html[data-mn-view="dashboard"] #main .pane.vocab { border-top-color: var(--mn-vocab); }
+html[data-mn-view="dashboard"] #main .pane-head .nm {
+  font-size: var(--mn-fs-title3);
+  font-weight: var(--mn-fw-semibold);
+  letter-spacing: -.01em;
+}
+html[data-mn-view="dashboard"] #main .pane-head .ver,
+html[data-mn-view="dashboard"] #main .id {
+  color: var(--mn-text-3);
+  font-size: var(--mn-fs-caption);
+}
+html[data-mn-view="dashboard"] #main .pane h3,
+html[data-mn-view="dashboard"] #main .card h2,
+html[data-mn-view="dashboard"] #main .card h3 {
+  font-size: var(--mn-fs-title3);
+  font-weight: var(--mn-fw-semibold);
+  letter-spacing: -.01em;
+  color: var(--mn-text);
+}
+html[data-mn-view="dashboard"] #main .kpi {
+  background: var(--mn-surface-2);
+  border-radius: var(--mn-r-sm);
+  padding: var(--mn-sp-3);
+}
+html[data-mn-view="dashboard"] #main .kpi .v {
+  font-size: var(--mn-fs-title3);
+  font-weight: var(--mn-fw-semibold);
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+html[data-mn-view="dashboard"] #main .kpi .l,
+html[data-mn-view="dashboard"] #main .legend,
+html[data-mn-view="dashboard"] #main .mini-note,
+html[data-mn-view="dashboard"] #main .src-line,
+html[data-mn-view="dashboard"] #main .empty {
+  color: var(--mn-text-3);
+  font-size: var(--mn-fs-footnote);
+}
+html[data-mn-view="dashboard"] #main .src-line { border-top-color: var(--mn-border); }
+html[data-mn-view="dashboard"] #main .src-line b { color: var(--mn-text-2); }
+
+/* ---- 按钮：蓝色为唯一主强调，轻量反馈，不改变可点击区域与事件 ---- */
+html[data-mn-view="dashboard"] #main .btn {
+  border-color: var(--mn-border-strong);
+  background: var(--mn-surface);
+  color: var(--mn-text);
+  border-radius: var(--mn-r-sm);
+  font-size: var(--mn-fs-body);
+  transition: background-color var(--mn-dur-fast) var(--mn-ease),
+              border-color var(--mn-dur-fast) var(--mn-ease),
+              box-shadow var(--mn-dur-fast) var(--mn-ease);
+}
+html[data-mn-view="dashboard"] #main .btn:hover {
+  background: var(--mn-surface-2);
+  border-color: var(--mn-accent);
+}
+html[data-mn-view="dashboard"] #main .btn.primary {
+  background: var(--mn-accent);
+  border-color: var(--mn-accent);
+  color: var(--mn-on-accent);
+}
+html[data-mn-view="dashboard"] #main .btn.danger {
+  color: var(--mn-danger);
+  border-color: var(--mn-danger);
+}
+html[data-mn-view="dashboard"] #main .btn:focus-visible {
+  box-shadow: var(--mn-shadow-focus);
+}
+
+/* ---- 深色：独立设计（抬高面提亮 + 描边加强 + 阴影减弱），不是浅色反色 ---- */
+html[data-mn-view="dashboard"][data-theme="dark"] #main .card,
+html[data-mn-view="dashboard"][data-theme="dark"] #main .hk,
+html[data-mn-view="dashboard"][data-theme="dark"] #main .today-card,
+html[data-mn-view="dashboard"][data-theme="dark"] #main .pane,
+html[data-mn-view="dashboard"][data-theme="dark"] #main .kpi,
+html[data-mn-view="dashboard"][data-theme="dark"] #main .tg,
+html[data-mn-view="dashboard"][data-theme="dark"] #main .viewbar {
+  border-color: var(--mn-border-strong);
+  box-shadow: var(--mn-shadow-md);
+}
+html[data-mn-view="dashboard"][data-theme="dark"] #main .viewbar {
+  background: var(--mn-glass-bg);
+}
+html[data-mn-view="dashboard"][data-theme="dark"] #main .seg button.on {
+  background: var(--mn-surface-3);
+  box-shadow: var(--mn-shadow-sm);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-mn-view="dashboard"][data-theme="dark"] #main .viewbar {
+    background: var(--mn-surface);
+  }
+}
+
+/* ---- 减少动态效果：同时关掉 transition 与 animation ---- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-mn-view="dashboard"] #main .btn,
+  html[data-mn-view="dashboard"] #main .seg button {
+    transition-duration: 0ms;
+    animation-duration: 0ms;
+  }
+}
+
+/* ---- 紧凑窗口：只收敛间距与字阶，不改列数 / 不改 display / 不隐藏元素 ---- */
+@media (max-width: 860px) {
+  html[data-mn-view="dashboard"] #main .card,
+  html[data-mn-view="dashboard"] #main .pane {
+    padding: var(--mn-sp-4);
+  }
+  html[data-mn-view="dashboard"] #main .hk {
+    padding: var(--mn-sp-4) var(--mn-sp-3);
+  }
+  html[data-mn-view="dashboard"] #main .hk .n {
+    font-size: var(--mn-fs-title2);
+  }
+  html[data-mn-view="dashboard"] #main .today-head .tt,
+  html[data-mn-view="dashboard"] #main .pane h3,
+  html[data-mn-view="dashboard"] #main .card h2 {
+    font-size: var(--mn-fs-body);
+  }
+}

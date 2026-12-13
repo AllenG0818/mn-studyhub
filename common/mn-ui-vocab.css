@@ -1,0 +1,164 @@
+/* ============================================================
+   MN UI 0.8.0 · 第六阶段第 6 步：背诵助手（视觉层 + 主题落 DOM）
+   ------------------------------------------------------------
+   作用域：仅背诵助手插件（config/plugins.json 的 styles 只登记给它）。
+   设计规范 §8 要求「不删除旧变量，迁移期保留 --fg / --card 等别名映射到
+   --mn-*」以及「主题触发统一为 <html data-theme="light|dark">，同时保留
+   prefers-color-scheme 作为首次默认值」。本文件用变量别名重映射实现这一点：
+
+   · 只读脚本 mn-ui-theme.js 把宿主 mn.theme（业务原本就读取的同一个值）
+     同步到 <html data-theme>，不改 React state、不改业务 JS 一个字节；
+   · 深浅两套 token 由 mn-ui-tokens.css 按 :root[data-theme] 切换；
+   · 这里把背诵自有的 --fg / --card / --hairline … 别名重映射到 --mn-*，
+     使主题变化真正作用到 .app 及其所有子控件上（0.7.12 的 .app.theme-dark
+     类从未被写入 DOM，故深色实际未生效，本步以视觉层补齐）。
+
+   功能性保护：不改 display / position / overflow / visibility / width /
+   height / content / z-index；不新增节点、不改 data-* / class / 事件 /
+   业务数据；颜色只消费 --mn-*（别名右侧一律 var(--mn-*)）。
+   ============================================================ */
+
+/* ---- 旧变量别名 → 统一 Design Tokens（迁移期不删除任何旧变量） ---- */
+#root .app {
+  --fg: var(--mn-text);
+  --fg-2: var(--mn-text);
+  --muted: var(--mn-text-2);
+  --muted-2: var(--mn-text-3);
+  --accent: var(--mn-accent);
+  --good: var(--mn-ok);
+  --hard: var(--mn-warn);
+  --again: var(--mn-danger);
+  --easy: var(--mn-info);
+  --purple: var(--mn-vocab);
+
+  --bg: var(--mn-bg);
+  --bg-tint: var(--mn-bg-subtle);
+  --card: var(--mn-surface);
+  --card-2: var(--mn-surface-2);
+  --slot: var(--mn-surface-3);
+  --fill: var(--mn-surface-2);
+  --content-fill: var(--mn-surface-inset);
+  --opaque-fill: var(--mn-surface);
+  --hairline: var(--mn-border);
+  --hairline-strong: var(--mn-border-strong);
+  --shadow: var(--mn-shadow-sm);
+  --shadow-soft: var(--mn-shadow-sm);
+  --seg-shadow: var(--mn-shadow-sm);
+  background: var(--mn-bg);
+  color: var(--mn-text);
+  font-family: var(--mn-font);
+}
+/* mn.theme 落到 <html data-theme> 后，深色 token 自动接管整个 .app */
+:root[data-theme="dark"] #root .app { color-scheme: dark; }
+
+/* ---- 卡片 / 面板 ---- */
+#root .card, #root .card-wrap, #root .read-panel, #root .browser-pane {
+  background: var(--mn-surface);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg);
+  box-shadow: var(--mn-shadow-sm);
+}
+#root .pane-head, #root .panel-head, #root .pop-head, #root .side-head {
+  border-bottom: 1px solid var(--mn-hairline);
+  color: var(--mn-text);
+  font-weight: var(--mn-fw-semibold);
+}
+#root .stat-meta, #root .lib-row-meta, #root .mn-doc-meta, #root .hint {
+  color: var(--mn-text-3); font-size: var(--mn-fs-footnote);
+}
+#root .empty-state {
+  color: var(--mn-text-3);
+  border: 1px dashed var(--mn-border-strong);
+  border-radius: var(--mn-r-md);
+  background: var(--mn-surface-2);
+}
+
+/* ---- Segmented Control / 标签 / 徽标 ---- */
+#root .seg, #root .side-tabs {
+  background: var(--mn-surface-3); border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-pill);
+}
+#root .seg-item, #root .side-tabs .seg-item {
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--mn-r-pill); color: var(--mn-text-2);
+}
+#root .seg-item.on {
+  background: var(--mn-surface); border-color: var(--mn-border);
+  color: var(--mn-accent); box-shadow: var(--mn-shadow-sm);
+}
+#root .chip, #root .pill, #root .badge, #root .mbadge {
+  background: var(--mn-surface-3); border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-pill); color: var(--mn-text-2);
+  font-size: var(--mn-fs-caption); font-weight: var(--mn-fw-medium);
+}
+#root .chip.on, #root .chip.imp-high.on {
+  background: var(--mn-accent-soft); border-color: var(--mn-accent); color: var(--mn-accent);
+}
+#root .pill.due, #root .mbadge.must, #root .badge.must {
+  background: var(--mn-warn-soft); border-color: var(--mn-warn); color: var(--mn-warn);
+}
+#root .pill.learned, #root .badge.exam {
+  background: var(--mn-ok-soft); border-color: var(--mn-ok); color: var(--mn-ok);
+}
+#root .pane-head .badge, #root .lib-row-tags .chip { font-variant-numeric: tabular-nums; }
+
+/* ---- 列表 / 目录 / 资料库 ---- */
+#root .lib-row, #root .cat-row, #root .bank-row, #root .src-sheet .src-row,
+#root .mn-doc-row, #root .stat-row, #root .dict-deriv-row {
+  border-bottom: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-sm);
+}
+#root .lib-row.on, #root .cat-row.is-current, #root .src-sheet .src-row.on,
+#root .mn-doc-row.on {
+  background: var(--mn-accent-soft);
+}
+#root .lib-row-title, #root .mn-doc-title, #root .cat-head {
+  color: var(--mn-text); font-weight: var(--mn-fw-medium);
+}
+#root .cat-set-head { color: var(--mn-text-2); }
+#root .cat-stat strong, #root .stat-count, #root .cat-stat-pct {
+  color: var(--mn-text); font-variant-numeric: tabular-nums;
+}
+#root .stat-sentence-zh, #root .stat-gloss { color: var(--mn-text-2); }
+#root .stat-sentence-zh.pending { color: var(--mn-text-3); }
+#root .dict-list li, #root .dict-chips .chip { color: var(--mn-text-2); }
+
+/* ---- 进度条 / 统计 ---- */
+#root .progress-track, #root .bank-sync-bar, #root .az-track {
+  background: var(--mn-surface-3); border-radius: var(--mn-r-pill);
+}
+#root .progress-fill { background: var(--mn-accent); border-radius: var(--mn-r-pill); }
+#root .br-status, #root .bank-sync-bar .muted { color: var(--mn-text-3); }
+#root .bank-synced { color: var(--mn-ok); }
+
+/* ---- 弹层 / 输入 ---- */
+#root .modal {
+  background: var(--mn-glass-bg-strong);
+  -webkit-backdrop-filter: var(--mn-glass-blur);
+  backdrop-filter: var(--mn-glass-blur);
+  border: 1px solid var(--mn-glass-border);
+  border-radius: var(--mn-r-lg);
+  box-shadow: var(--mn-shadow-lg);
+}
+#root .options label, #root .mn-doc-opts label { color: var(--mn-text-2); }
+#root .head-input input, #root .head-picker input, #root .lib-tool-row input,
+#root .lib-tool-row select, #root .options select, #root .read-tools-row select {
+  background: var(--mn-surface-2); border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm); color: var(--mn-text);
+}
+#root .head-edit { color: var(--mn-accent); }
+
+/* ---- 焦点可见性 ---- */
+#root button:focus-visible, #root input:focus-visible, #root select:focus-visible {
+  outline: none; box-shadow: var(--mn-shadow-focus);
+}
+
+/* ---- 降级与减少动效 ---- */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  #root .modal { background: var(--mn-surface); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .app, #root .app * {
+    transition-duration: 0ms !important; animation-duration: 0ms !important;
+  }
+}

@@ -1,0 +1,201 @@
+/* ============================================================
+   MN UI 0.8.0 · 第六阶段第 3 步：数据中心（视觉层）
+   ------------------------------------------------------------
+   作用域：学习中枢「分析总览 / 学习工作台」两页。第 3 步规范把「数据中心」
+   定义为中枢内的数据统计、数据源状态与同步状态展示层，不是新的业务页面；
+   本文件只美化既有 DOM（.card / .kpi / .bar-row / .chan-card / .pill …），
+   不新增页面、不新增节点、不改任何 data-act / id / class / 事件 / 数据。
+
+   功能性保护：
+   · 只写视觉属性（background / border / color / radius / shadow / font）；
+     不写 display / position / overflow / visibility / pointer-events /
+     width / height / grid-template-columns / content 等会影响布局与交互的声明；
+   · 所有颜色消费 --mn-* Design Tokens，深浅主题各自独立；
+   · 不读写 localStorage、不发请求、不修改业务 DOM、不伪造任何统计数字。
+   ============================================================ */
+
+/* ---- 数据卡片：内容层保持不透明，仅用描边 + 柔和投影建立层级 ---- */
+html[data-mn-view="dashboard"] #main .card,
+html[data-mn-view="workbench"] #main .card {
+  background: var(--mn-surface);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg);
+  box-shadow: var(--mn-shadow-sm);
+}
+html[data-mn-view="dashboard"] #main .card h2,
+html[data-mn-view="dashboard"] #main .card h3,
+html[data-mn-view="workbench"] #main .card h2,
+html[data-mn-view="workbench"] #main .card h3 {
+  color: var(--mn-text);
+  letter-spacing: -.01em;
+  font-weight: var(--mn-fw-semibold);
+}
+
+/* ---- KPI：数字用等宽数字感，标签降级到次级色，避免喧宾夺主 ---- */
+html[data-mn-view="dashboard"] #main .kpis,
+html[data-mn-view="dashboard"] #main .hero-kpis,
+html[data-mn-view="workbench"] #main .kpis,
+html[data-mn-view="workbench"] #main .hero-kpis {
+  gap: var(--mn-sp-3);
+}
+html[data-mn-view="dashboard"] #main .kpi,
+html[data-mn-view="workbench"] #main .kpi {
+  background: var(--mn-surface-2);
+  border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-md);
+  box-shadow: var(--mn-shadow-sm);
+}
+html[data-mn-view="dashboard"] #main .kpi .v,
+html[data-mn-view="workbench"] #main .kpi .v,
+html[data-mn-view="dashboard"] #main .kpi .n,
+html[data-mn-view="workbench"] #main .kpi .n {
+  color: var(--mn-text);
+  font-size: var(--mn-fs-title2);
+  font-weight: var(--mn-fw-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+html[data-mn-view="dashboard"] #main .kpi .l,
+html[data-mn-view="dashboard"] #main .kpi .k,
+html[data-mn-view="workbench"] #main .kpi .l,
+html[data-mn-view="workbench"] #main .kpi .k {
+  color: var(--mn-text-3);
+  font-size: var(--mn-fs-caption);
+  letter-spacing: .02em;
+}
+html[data-mn-view="dashboard"] #main .kpi .v.ok,
+html[data-mn-view="workbench"] #main .kpi .n.ok { color: var(--mn-ok); }
+html[data-mn-view="dashboard"] #main .kpi .v.bad,
+html[data-mn-view="workbench"] #main .kpi .n.bad { color: var(--mn-danger); }
+
+/* ---- 数据条 / 渠道统计：强调色统一为唯一的主蓝，业务语义色仅作保留 ---- */
+html[data-mn-view="dashboard"] #main .bar-row,
+html[data-mn-view="workbench"] #main .bar-row {
+  border-radius: var(--mn-r-sm);
+}
+html[data-mn-view="dashboard"] #main .bar-row .bl,
+html[data-mn-view="workbench"] #main .bar-row .bl {
+  color: var(--mn-text-2);
+  font-size: var(--mn-fs-footnote);
+}
+html[data-mn-view="dashboard"] #main .bar-row .bv,
+html[data-mn-view="workbench"] #main .bar-row .bv {
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+html[data-mn-view="dashboard"] #main .chan-card,
+html[data-mn-view="workbench"] #main .chan-card {
+  background: var(--mn-surface-2);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-md);
+}
+html[data-mn-view="dashboard"] #main .chan-card.q { border-left: 3px solid var(--mn-quiz); }
+html[data-mn-view="dashboard"] #main .chan-card.v { border-left: 3px solid var(--mn-vocab); }
+html[data-mn-view="dashboard"] #main .chan-stats,
+html[data-mn-view="workbench"] #main .chan-stats { color: var(--mn-text-2); }
+html[data-mn-view="dashboard"] #main .chan-stats b,
+html[data-mn-view="workbench"] #main .chan-stats b {
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 状态徽标：语义色只来自 token，不新增状态含义 ---- */
+html[data-mn-view="dashboard"] #main .pill,
+html[data-mn-view="dashboard"] #main .badge,
+html[data-mn-view="workbench"] #main .pill,
+html[data-mn-view="workbench"] #main .badge {
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-pill);
+  background: var(--mn-surface-3);
+  color: var(--mn-text-2);
+  font-size: var(--mn-fs-caption);
+  font-weight: var(--mn-fw-medium);
+}
+html[data-mn-view="dashboard"] #main .pill.on,
+html[data-mn-view="workbench"] #main .pill.on {
+  background: var(--mn-ok-soft); border-color: var(--mn-ok); color: var(--mn-ok);
+}
+html[data-mn-view="dashboard"] #main .pill.warn,
+html[data-mn-view="workbench"] #main .pill.warn {
+  background: var(--mn-warn-soft); border-color: var(--mn-warn); color: var(--mn-warn);
+}
+html[data-mn-view="dashboard"] #main .pill.off,
+html[data-mn-view="workbench"] #main .pill.off {
+  background: var(--mn-info-soft); border-color: var(--mn-info); color: var(--mn-info);
+}
+
+/* ---- 数据源 / 同步状态行：只读展示，不改数据结构与同步逻辑 ---- */
+html[data-mn-view="dashboard"] #main .src-line,
+html[data-mn-view="workbench"] #main .src-line,
+html[data-mn-view="dashboard"] #main .switch-row,
+html[data-mn-view="workbench"] #main .switch-row {
+  border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-sm);
+  background: var(--mn-surface-inset);
+}
+html[data-mn-view="dashboard"] #main .switch-row .sw-s,
+html[data-mn-view="workbench"] #main .switch-row .sw-s {
+  color: var(--mn-text-3); font-size: var(--mn-fs-footnote);
+}
+html[data-mn-view="dashboard"] #main .pane-head,
+html[data-mn-view="workbench"] #main .pane-head {
+  border-bottom: 1px solid var(--mn-hairline);
+}
+html[data-mn-view="dashboard"] #main .pane-head .nm,
+html[data-mn-view="workbench"] #main .pane-head .nm { color: var(--mn-text); }
+html[data-mn-view="dashboard"] #main .pane-head .ver,
+html[data-mn-view="workbench"] #main .pane-head .ver {
+  color: var(--mn-text-3); font-family: var(--mn-font-mono);
+}
+
+/* ---- 数据表与空状态：表格保留业务结构，只统一描边与字体 ---- */
+html[data-mn-view="dashboard"] #main table,
+html[data-mn-view="workbench"] #main table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm);
+}
+html[data-mn-view="dashboard"] #main th,
+html[data-mn-view="workbench"] #main th {
+  background: var(--mn-surface-3);
+  color: var(--mn-text-2);
+  font-size: var(--mn-fs-footnote);
+  font-weight: var(--mn-fw-medium);
+  border-bottom: 1px solid var(--mn-border);
+}
+html[data-mn-view="dashboard"] #main td,
+html[data-mn-view="workbench"] #main td {
+  border-bottom: 1px solid var(--mn-hairline);
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+html[data-mn-view="dashboard"] #main .empty,
+html[data-mn-view="workbench"] #main .empty {
+  color: var(--mn-text-3);
+  border: 1px dashed var(--mn-border-strong);
+  border-radius: var(--mn-r-md);
+  background: var(--mn-surface-2);
+}
+
+/* ---- 焦点可见性：键盘操作不改变任何点击行为 ---- */
+html[data-mn-view="dashboard"] #main button:focus-visible,
+html[data-mn-view="workbench"] #main button:focus-visible,
+html[data-mn-view="dashboard"] #main input:focus-visible,
+html[data-mn-view="workbench"] #main input:focus-visible {
+  outline: none;
+  box-shadow: var(--mn-shadow-focus);
+}
+
+/* ---- 降级与减少动效 ---- */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  html[data-mn-view="dashboard"] #main .card,
+  html[data-mn-view="workbench"] #main .card { background: var(--mn-surface); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-mn-view="dashboard"] #main *,
+  html[data-mn-view="workbench"] #main * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

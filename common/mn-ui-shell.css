@@ -1,0 +1,151 @@
+/* ============================================================
+   MN UI 0.8.0 · 第六阶段第 7 步：设置 / 弹窗 / 辅助页面收尾
+   ------------------------------------------------------------
+   作用域：三个插件共用。设置页限定 html[data-mn-view="settings"]；
+   弹窗 / 提示条 / 窗口手柄 / 顶栏图标按钮按既有 class 统一皮肤。
+   「图标分批替换」的第 1 批只统一图标按钮的容器、悬停、键盘焦点与
+   描边，**不替换任何字形、不改任何 data-act / id / class / 事件**，
+   避免为了视觉效果破坏 0.7.12 的点击链路（任务书约束 10）。
+
+   功能性保护：只写视觉属性；不写 display / position / overflow /
+   visibility / pointer-events / width / height / content / z-index；
+   尤其不动 .modal-mask[hidden] / #toast.show / .resize-hud.show 的显隐，
+   显隐仍完全由业务 JS 的 hidden 属性与 class 控制。颜色只消费 --mn-*。
+   ============================================================ */
+
+/* ---- 设置页 ---- */
+html[data-mn-view="settings"] #main .card,
+html[data-mn-view="settings"] #main .pane-head {
+  background: var(--mn-surface);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg);
+  box-shadow: var(--mn-shadow-sm);
+}
+html[data-mn-view="settings"] #main .pane-head {
+  border-bottom: 1px solid var(--mn-hairline);
+}
+html[data-mn-view="settings"] #main .pane-head .nm { color: var(--mn-text); }
+html[data-mn-view="settings"] #main .pane-head .badge,
+html[data-mn-view="settings"] #main .pane-head .ver {
+  color: var(--mn-text-3); font-family: var(--mn-font-mono);
+}
+html[data-mn-view="settings"] #main .switch-row,
+html[data-mn-view="settings"] #main .field {
+  background: var(--mn-surface-2);
+  border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-md);
+}
+html[data-mn-view="settings"] #main .switch-row .sw-t { color: var(--mn-text); }
+html[data-mn-view="settings"] #main .switch-row .sw-s,
+html[data-mn-view="settings"] #main .field label { color: var(--mn-text-3); font-size: var(--mn-fs-footnote); }
+html[data-mn-view="settings"] #main .field input,
+html[data-mn-view="settings"] #main .field select {
+  background: var(--mn-surface);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm);
+  color: var(--mn-text);
+}
+html[data-mn-view="settings"] #main .seg {
+  background: var(--mn-surface-3); border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-pill);
+}
+html[data-mn-view="settings"] #main .seg button {
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--mn-r-pill); color: var(--mn-text-2);
+}
+html[data-mn-view="settings"] #main .seg button.on {
+  background: var(--mn-surface); border-color: var(--mn-border);
+  color: var(--mn-accent); box-shadow: var(--mn-shadow-sm);
+}
+html[data-mn-view="settings"] #main .btn {
+  background: var(--mn-surface-2); border: 1px solid var(--mn-border-strong);
+  border-radius: var(--mn-r-sm); color: var(--mn-text);
+}
+html[data-mn-view="settings"] #main .btn.primary {
+  background: var(--mn-accent); border-color: var(--mn-accent); color: var(--mn-on-accent);
+}
+html[data-mn-view="settings"] #main .btn.danger {
+  border-color: var(--mn-danger); color: var(--mn-danger);
+}
+
+/* ---- 弹窗（三插件共用）：浮层玻璃材质，遮罩显隐仍由业务控制 ---- */
+.modal-mask { background: var(--mn-scrim); }
+.modal {
+  background: var(--mn-glass-bg-strong);
+  -webkit-backdrop-filter: var(--mn-glass-blur);
+  backdrop-filter: var(--mn-glass-blur);
+  border: 1px solid var(--mn-glass-border);
+  border-radius: var(--mn-r-xl);
+  box-shadow: var(--mn-shadow-lg);
+}
+.modal h3 { color: var(--mn-text); letter-spacing: -.01em; }
+.modal p { color: var(--mn-text-2); }
+.modal .m-actions { border-top: 1px solid var(--mn-hairline); }
+
+/* ---- 提示条 / 窗口手柄 / 页脚 / 顶部拖拽区 ---- */
+#toast {
+  background: var(--mn-glass-bg-strong);
+  -webkit-backdrop-filter: var(--mn-glass-blur);
+  backdrop-filter: var(--mn-glass-blur);
+  border: 1px solid var(--mn-glass-border);
+  border-radius: var(--mn-r-pill);
+  box-shadow: var(--mn-glass-shadow);
+  color: var(--mn-text);
+}
+#toast.bad { color: var(--mn-danger); border-color: var(--mn-danger); }
+#toast.warn { color: var(--mn-warn); border-color: var(--mn-warn); }
+.resize-hud {
+  background: var(--mn-glass-bg-strong);
+  -webkit-backdrop-filter: var(--mn-glass-blur);
+  backdrop-filter: var(--mn-glass-blur);
+  border: 1px solid var(--mn-glass-border);
+  border-radius: var(--mn-r-sm);
+  box-shadow: var(--mn-glass-shadow);
+  color: var(--mn-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.resize-handle .rh-grip { background: var(--mn-border-strong); border-radius: var(--mn-r-pill); }
+.resize-handle.on .rh-grip { background: var(--mn-accent); }
+.drag-guard { color: var(--mn-text-3); }
+.drag-guard .dot { background: var(--mn-border-strong); border-radius: var(--mn-r-pill); }
+.foot { color: var(--mn-text-3); font-size: var(--mn-fs-caption); }
+.tb-meta { color: var(--mn-text-3); font-size: var(--mn-fs-footnote); }
+.out {
+  background: var(--mn-surface-inset); border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm); font-family: var(--mn-font-mono); color: var(--mn-text-2);
+}
+
+/* ---- 第 1 批图标统一：只改容器皮肤 + 焦点可见，不改字形与事件 ---- */
+.tb-ico, .tb-menu, .tb-pomo, .tut-x, .pin-acts .btn, .doc-tool, .md-tb-btn {
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm);
+  background: var(--mn-surface-2);
+  color: var(--mn-text-2);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--mn-dur-fast) var(--mn-ease),
+              border-color var(--mn-dur-fast) var(--mn-ease),
+              color var(--mn-dur-fast) var(--mn-ease);
+}
+.tb-ico:hover, .tb-menu:hover, .tut-x:hover {
+  background: var(--mn-accent-soft); border-color: var(--mn-accent); color: var(--mn-accent);
+}
+.tb-pomo.active { border-color: var(--mn-accent); color: var(--mn-accent); }
+.tb-pomo i { background: var(--mn-accent); border-radius: var(--mn-r-pill); }
+:focus-visible { outline: none; }
+.tb-ico:focus-visible, .tb-menu:focus-visible, .tb-pomo:focus-visible,
+.tut-x:focus-visible, .modal button:focus-visible,
+html[data-mn-view="settings"] #main button:focus-visible,
+html[data-mn-view="settings"] #main input:focus-visible {
+  outline: none; box-shadow: var(--mn-shadow-focus);
+}
+
+/* ---- 降级与减少动效 ---- */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .modal, #toast, .resize-hud { background: var(--mn-surface); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-ico, .tb-menu, .tb-pomo, .tut-x, .modal, #toast,
+  html[data-mn-view="settings"] #main * {
+    transition-duration: 0ms !important; animation-duration: 0ms !important;
+  }
+}

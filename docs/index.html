@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="在浏览器中体验学习中枢的学习记录、刷题和背诵示例。">
+<title>学习中枢 · 交互预览</title>
+<style>
+:root { color-scheme: light; --paper: #f4f1e8; --ink: #172720; --muted: #4c6055; --line: #c8cec2; --green: #224e3d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 system-ui, sans-serif; }
+main { width: min(68rem, 100% - 2.5rem); margin: auto; }
+header { border-bottom: 1px solid var(--line); padding: 1.1rem 0; }
+header > div { width: min(68rem, 100% - 2.5rem); margin: auto; display: flex; justify-content: space-between; gap: 1rem; }
+header span, footer, .note { color: var(--muted); }
+.hero { padding: clamp(3rem, 8vw, 6rem) 0 2.5rem; }
+h1, h2 { font-family: 'Songti SC', 'Noto Serif CJK SC', serif; line-height: 1.15; }
+h1 { font-size: clamp(3rem, 8vw, 6rem); letter-spacing: -.055em; margin: 0 0 1.2rem; }
+h2 { font-size: 1.8rem; margin: 0 0 1.35rem; }
+.hero p { max-width: 37rem; margin: .55rem 0; }
+nav { display: flex; gap: .5rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+button { font: inherit; color: var(--ink); cursor: pointer; border-radius: .45rem; border: 1px solid var(--line); padding: .49rem .94rem; background: #fffdf7; }
+button[aria-pressed="true"], .primary { background: var(--green); border-color: var(--green); color: #fff; }
+button:focus-visible { outline: 3px solid #8c5623; outline-offset: 3px; }
+.layout { display: grid; grid-template-columns: 1fr minmax(15rem, .55fr); gap: 1.2rem; margin: 1.2rem 0; align-items: start; }
+article, aside { border: 1px solid var(--line); border-radius: .75rem; padding: clamp(1.1rem, 3vw, 2rem); background: #fffdf7; }
+aside { background: #e7ece2; }
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li { padding: .7rem 0; display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
+.rows li:last-child { border: 0; }
+fieldset { margin: 1rem 0; padding: 0; border: 0; }
+fieldset label { display: block; padding: .35rem 0; }
+#quiz-result:empty { display: none; }
+footer { padding: 1.5rem 0 3rem; }
+@media (max-width: 42rem) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div><strong>学习中枢</strong><span>MarginNote 插件预览</span></div></header>
+<main>
+  <section class="hero">
+    <h1>学习中枢</h1>
+    <p>从 MarginNote 的学习资料出发，记录专注、练习和背诵进度。</p>
+    <p class="note">以下为交互示例。页面只使用示例数据，刷新后还原。</p>
+  </section>
+  <nav aria-label="预览模块">
+    <button type="button" aria-pressed="true" aria-controls="study">学习记录</button>
+    <button type="button" aria-pressed="false" aria-controls="quiz">刷题</button>
+    <button type="button" aria-pressed="false" aria-controls="recite">背诵</button>
+  </nav>
+  <div class="layout">
+    <div>
+      <article id="study">
+        <h2>今日专注</h2>
+        <ul class="rows" id="sessions">
+          <li><span>梳理复习提纲</span><strong>25 分钟</strong></li>
+          <li><span>回顾错题</span><strong>15 分钟</strong></li>
+        </ul>
+        <p><button class="primary" type="button" id="add-session">添加示例记录</button></p>
+        <p id="session-status" class="note" role="status"></p>
+      </article>
+      <article id="quiz" hidden>
+        <h2>练习一题</h2>
+        <form id="quiz-form">
+          <fieldset>
+            <legend>哪种练习属于主动回忆？</legend>
+            <label><input type="radio" name="answer" value="reread" required> 反复阅读原文</label>
+            <label><input type="radio" name="answer" value="recall"> 合上资料后复述要点</label>
+            <label><input type="radio" name="answer" value="highlight"> 标记段落标题</label>
+          </fieldset>
+          <button class="primary" type="submit">核对答案</button>
+        </form>
+        <p id="quiz-result" role="status"></p>
+      </article>
+      <article id="recite" hidden>
+        <h2>背诵卡片</h2>
+        <p>什么是间隔复习？</p>
+        <p id="card-answer" hidden>把复习分散到不同时间，并在后续复习中重新提取知识。</p>
+        <button class="primary" type="button" id="reveal" aria-controls="card-answer" aria-expanded="false">显示答案</button>
+      </article>
+    </div>
+    <aside aria-labelledby="storage-title">
+      <h2 id="storage-title">资料与进度</h2>
+      <ul class="rows">
+        <li><span>原生文稿、脑图</span><strong>MarginNote</strong></li>
+        <li><span>插件进度与关联</span><strong>IndexedDB</strong></li>
+      </ul>
+      <p class="note">专注同步、备份校验和隔离恢复在插件内运行。</p>
+    </aside>
+  </div>
+  <footer>学习中枢 · 刷题 · 背诵助手</footer>
+</main>
+<script>
+const navigation = document.querySelectorAll('nav button');
+for (const button of navigation) {
+  button.addEventListener('click', () => {
+    for (const option of navigation) {
+      const selected = option === button;
+      option.setAttribute('aria-pressed', String(selected));
+      document.getElementById(option.getAttribute('aria-controls')).hidden = !selected;
+    }
+  });
+}
+const sessions = document.getElementById('sessions');
+document.getElementById('add-session').addEventListener('click', () => {
+  const item = document.createElement('li');
+  const title = document.createElement('span');
+  const duration = document.createElement('strong');
+  title.textContent = '复述今天的知识点';
+  duration.textContent = '10 分钟';
+  item.append(title, duration);
+  sessions.append(item);
+  document.getElementById('session-status').textContent = `已添加示例。当前共 ${sessions.children.length} 条记录。`;
+});
+const quizForm = document.getElementById('quiz-form');
+quizForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const answer = new FormData(quizForm).get('answer');
+  document.getElementById('quiz-result').textContent = answer === 'recall'
+    ? '答对了。合上资料后复述，需要主动提取记忆。'
+    : '正确答案是合上资料后复述要点。';
+});
+const reveal = document.getElementById('reveal');
+const cardAnswer = document.getElementById('card-answer');
+reveal.addEventListener('click', () => {
+  cardAnswer.hidden = !cardAnswer.hidden;
+  reveal.setAttribute('aria-expanded', String(!cardAnswer.hidden));
+  reveal.textContent = cardAnswer.hidden ? '显示答案' : '收起答案';
+});
+</script>
+</body>
+</html>

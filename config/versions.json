@@ -1,0 +1,56 @@
+{
+  "$schema": "mnhub.config.versions/1",
+  "description": "0.8.0 统一版本管理：五类版本各自独立，不再互相混用。任何构建/运行期校验都以此文件为唯一事实来源。",
+  "pluginVersion": {
+    "com.allen.studyhub": "0.8.11",
+    "com.allen.quiz": "0.9.62",
+    "vocab.recite": "0.2.24"
+  },
+  "coreVersion": "3.0.0",
+  "meshProtocolVersion": 2,
+  "meshProtocolRevision": "2.1",
+  "schemaVersion": 2,
+  "templateVersion": "0.8.11",
+  "minAppVersion": "4.5.0",
+  "compatibility": {
+    "pluginVersion": {
+      "independent": true,
+      "note": "三个插件的发布版本可独立演进；不得把某个插件版本当作全局版本使用。"
+    },
+    "coreVersion": {
+      "mustMatchAcrossPlugins": true,
+      "min": "3.0.0",
+      "max": "3.999.999",
+      "note": "公共内核主源码只有一份，三个插件产物必须由同一 coreVersion 生成；主版本不同时拒绝互联。"
+    },
+    "meshProtocolVersion": {
+      "mustMatchAcrossPlugins": true,
+      "min": 2,
+      "max": 2,
+      "revisionMin": "2.0",
+      "namespace": "mnhub.mesh.v2.*",
+      "note": "0.8.0 的 ACK / 重试 / 幂等 / 状态机是协议 2 内的向后兼容增量（revision 2.1），不改动 mnhub.mesh.v2.* 命名空间与既有消息字段，因此 0.7.12 节点仍可与之通信（降级为无 ACK 模式）。receiver 依据消息是否带 status/ack 字段判断对端能力。"
+    },
+    "schemaVersion": {
+      "min": 1,
+      "max": 2,
+      "current": 2,
+      "migrations": [
+        "1->2"
+      ],
+      "note": "schemaVersion 1 = 0.7.12 及以前的裸记录（无记录级元数据）；2 = 0.8.0 记录信封 {schemaVersion,id,createdAt,updatedAt,deviceId,revision,deletedAt,data}。读取 v1 数据自动迁移，迁移前强制备份，失败回滚。"
+    },
+    "templateVersion": {
+      "mustMatchManifest": true,
+      "minAppVersion": "4.5.0",
+      "note": "templateVersion 与 manifest.json / template.json 的模板版本字段一致，与三个 pluginVersion 无关。"
+    },
+    "rules": [
+      "构建期：三个插件的 coreVersion 与 meshProtocolVersion 必须完全一致，否则构建失败。",
+      "运行期：MNMesh.attach 时交换 {coreVersion, meshProtocolVersion, meshProtocolRevision, schemaVersion}；coreVersion 主版本或 protocol 不一致则拒绝建立互联并在 UI 明确提示。",
+      "运行期：schemaVersion 低于当前版本的数据只读迁移，不得原结构覆盖；迁移失败回滚到备份。",
+      "pluginVersion 仅用于显示与升级判断，不参与任何数据格式或协议判定。",
+      "每交付一版必须用 tools/bump-version.py 递增三个 pluginVersion 与 templateVersion，并同步 config/build.json 四个输出文件名；coreVersion / meshProtocolVersion / meshProtocolRevision / schemaVersion 仅在数据格式或协议实质变更时才递增。"
+    ]
+  }
+}

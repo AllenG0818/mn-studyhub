@@ -1,0 +1,58 @@
+{
+  "$schema": "mnhub.config.plugins/1",
+  "description": "三插件身份、角色、版本、业务键前缀与模块清单的唯一配置。构建脚本据此把 common/ 里的单份主源码生成各插件产物。绝不把合理差异强行统一：hub 独占云同步/数据中心/文档中心；0.8.8 起 quiz 独占知识点背诵分区（mn-study-zone.js），vocab 只保留英语背诵；0.9.0 阶段 0 起三插件统一注入安全版 IndexedDB 探针（mn-idb-safe-probe.js），旧 mn-idb-probe.js 停止注入但源码保留。0.9.0 阶段 1 起三插件统一注入 MNStore API 层（mn-store.js，零身份常量、三份产物字节一致），加载顺序固定在 mn-data-boundary.js 之后、mn-mesh-bus.js 之前；本阶段只提供 17 个 Promise API，不接任何业务读写、不替换现有存储后端。",
+  "peers": ["com.allen.studyhub", "com.allen.quiz", "vocab.recite"],
+  "relay": "com.allen.studyhub",
+  "plugins": {
+    "com.allen.studyhub": {
+      "role": "hub",
+      "name": "学习中枢",
+      "prefixes": ["studyhub."],
+      "versionKey": "com.allen.studyhub",
+      "panel": { "width": 760, "maxHeight": 1200 },
+      "modules": ["mn-rich-core.js", "mn-api.js", "mn-schema.js", "mn-object-schema.js", "mn-card-color.js", "mn-data-boundary.js", "mn-store.js", "mn-mesh-bus.js", "mn-hub-core.js", "mn-study-enhance.js", "mn-ai-match.js", "mn-cloud-sync.js", "mn-hub-console.js", "mn-hub-docs.js", "mn-idb-safe-probe.js"],
+      "exclusive": ["mn-cloud-sync.js", "mn-hub-console.js", "mn-hub-docs.js"],
+      "links": ["/pkg/mn-rich-core.js", "/pkg/mn-api.js", "/pkg/mn-schema.js", "/pkg/mn-object-schema.js", "/pkg/mn-card-color.js", "/pkg/mn-data-boundary.js", "/pkg/mn-store.js", "/pkg/mn-mesh-bus.js", "/pkg/mn-hub-core.js", "/pkg/mn-cloud-sync.js", "/pkg/mn-study-enhance.js", "/pkg/mn-ai-match.js", "/pkg/mn-hub-console.js", "/pkg/mn-hub-docs.js", "/pkg/mn-idb-safe-probe.js"],
+      "styles": ["mn-ui-tokens.css", "mn-ui-home.css", "mn-ui-nav.css", "mn-ui-data.css", "mn-ui-docs.css", "mn-ui-shell.css"]
+    },
+    "com.allen.quiz": {
+      "role": "child",
+      "name": "刷题",
+      "prefixes": ["mn.quiz.", "com.allen.quiz."],
+      "versionKey": "com.allen.quiz",
+      "panel": { "width": 1180, "maxHeight": 1800 },
+      "modules": ["mn-rich-core.js", "mn-api.js", "mn-schema.js", "mn-object-schema.js", "mn-card-color.js", "mn-data-boundary.js", "mn-store.js", "mn-mesh-bus.js", "mn-hub-core.js", "mn-study-zone.js", "mn-study-enhance.js", "mn-ai-match.js", "mn-idb-safe-probe.js", "mn-quiz-ui.js"],
+      "exclusive": ["mn-study-zone.js", "mn-quiz-ui.js"],
+      "links": ["/pkg/mn-rich-core.js", "/pkg/mn-api.js", "/pkg/mn-schema.js", "/pkg/mn-object-schema.js", "/pkg/mn-card-color.js", "/pkg/mn-data-boundary.js", "/pkg/mn-store.js", "/pkg/mn-mesh-bus.js", "/pkg/mn-hub-core.js", "/pkg/mn-study-zone.js", "/pkg/mn-study-enhance.js", "/pkg/mn-ai-match.js", "/pkg/mn-idb-safe-probe.js", "/pkg/mn-quiz-ui.js"],
+      "styles": ["mn-ui-tokens.css", "mn-ui-nav.css", "mn-ui-quiz.css", "mn-ui-shell.css", "mn-quiz-ui.css"]
+    },
+    "vocab.recite": {
+      "role": "child",
+      "name": "背诵助手",
+      "prefixes": ["vocab.recite.", "vocab."],
+      "versionKey": "vocab.recite",
+      "panel": { "width": 420, "maxHeight": 1600 },
+      "modules": ["mn-rich-core.js", "mn-api.js", "mn-schema.js", "mn-object-schema.js", "mn-card-color.js", "mn-data-boundary.js", "mn-store.js", "mn-mesh-bus.js", "mn-hub-core.js", "mn-study-enhance.js", "mn-ai-match.js", "mn-idb-safe-probe.js"],
+      "exclusive": [],
+      "links": ["/pkg/assets/index.js", "/pkg/mn-rich-core.js", "/pkg/mn-api.js", "/pkg/mn-schema.js", "/pkg/mn-object-schema.js", "/pkg/mn-card-color.js", "/pkg/mn-data-boundary.js", "/pkg/mn-store.js", "/pkg/mn-mesh-bus.js", "/pkg/mn-hub-core.js", "/pkg/mn-study-enhance.js", "/pkg/mn-ai-match.js", "/pkg/mn-idb-safe-probe.js"],
+      "styles": ["mn-ui-tokens.css", "mn-ui-nav.css", "mn-ui-vocab.css", "mn-ui-shell.css"]
+    }
+  },
+  "injection": {
+    "__SELF_ID__": "插件 addonid",
+    "__SELF_NAME__": "插件显示名",
+    "__SELF_VERSION__": "pluginVersion[id]",
+    "__ROLE__": "hub | child",
+    "__SELF_PREFIXES__": "JSON 数组：业务键前缀白名单",
+    "__PEERS__": "JSON 数组：三个 addonid",
+    "__CORE_VERSION__": "coreVersion",
+    "__PROTO_VERSION__": "meshProtocolVersion",
+    "__PROTO_REVISION__": "meshProtocolRevision",
+    "__SCHEMA_VERSION__": "schemaVersion",
+    "__TEMPLATE_VERSION__": "templateVersion",
+    "__RELAY_ID__": "relay addonid",
+    "__BUILD_AT__": "构建时间戳（固定，保证可复现）"
+  },
+  "sharedIdenticalModules": ["mn-rich-core.js", "mn-cloud-sync.js", "mn-hub-console.js", "mn-api.js", "mn-schema.js", "mn-object-schema.js", "mn-card-color.js", "mn-data-boundary.js", "mn-store.js", "mn-idb-safe-probe.js"],
+  "note": "sharedIdenticalModules 在三个插件中的字节必须完全相同（不含任何身份差异）；其余模块只允许在 injected 常量行上有差异。styles 是构建期注入的公共 CSS 主源码清单（来自 common/*.css）。第六阶段第二步（四项设计决策已确认）：三插件统一启用 tokens + mn-ui-nav.css 与两个只读脚本；中枢额外保留第一步的 mn-ui-home.css。刷题 / 背诵助手没有 .body-grid 与 #tabs，由只读脚本标记 data-mn-layout=\"drawer\"，右栏降级为可关闭浮层、默认不出现，三栏与 860 图标化只在具备三栏 DOM 的中枢生效，绝不改动两个子插件的既有布局、事件、数据与 API。第六阶段第 3–7 步（2026-11-14）：按 §21 每步先出原型 + 截图再落地，中枢追加 mn-ui-data.css（数据中心）/ mn-ui-docs.css（文档中心、资料库、Pin、学习稿），刷题追加 mn-ui-quiz.css，背诵追加 mn-ui-vocab.css 与只读 mn-ui-theme.js（把宿主 mn.theme 同步到 html[data-theme]，不改业务 JS），三插件统一追加 mn-ui-shell.css（设置 / 弹窗 / 辅助页 / 第 1 批图标统一）。五份样式只消费 --mn-*、只写视觉属性，新增脚本只读且只写 data-theme；业务 HTML / 内联 JS / 事件 / 数据结构 / API / Star-Relay 协议逐字节未变。uiDesignSystem 仍为 false（真机未完整验收）。真机反馈修复（2026-11-14）：三插件统一追加 mn-card-color.js（MN 原生卡片颜色归一，纯只读、无身份差异、三插件字节一致），加载顺序固定在 mn-object-schema.js 之后、mn-mesh-bus.js 之前；刷题图谱节点 / 脑图行与背诵知识点列表 / 背诵卡片共用同一份颜色口径。第二阶段（2026-11-14）：三插件统一追加 mn-object-schema.js（业务对象版本台账 / 只读校验 / 显式迁移 / 备份恢复 / 导入覆盖评估），加载顺序固定在 mn-schema.js 之后、业务脚本之前；该模块不含任何身份占位符，登记为三插件字节一致的共享主源码。读取端与导入端默认只诊断不改写，落盘仅在显式调用 migrateObjects / recoverObjects 时发生；业务 HTML / 内联 JS / 事件 / Star-Relay 协议逐字节未变，五类版本未 bump。0.8.8（2026-11-15，用户决定）：知识点背诵功能整体从背诵助手迁入刷题。mn-study-zone.js 与 mn-idb-probe.js 改为 com.allen.quiz 独占，quiz 的 script 顺序把分区模块放在 mn-study-enhance.js 之前（增强层 boot 时检测 window.MNZone）；刷题左下角 chip 组新增「📖 背诵知识点」入口，点开才展开全屏分区，✕ 只收起覆盖层不关刷题面板。vocab.recite 只保留英语背诵，HTML 不再引用分区模块、增强层 VOCAB 分支不再挂任何知识点浮层。偏好 / 已选学习集沿用历史键 vocab.recite.zone.*，真机数据不丢。三插件 peers / relay / 四包产物数量不变，业务 HTML 的两处 script 增删均由 build.py 显式登记并可逐字节逆向还原。"
+}

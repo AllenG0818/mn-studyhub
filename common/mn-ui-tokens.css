@@ -1,0 +1,173 @@
+/* 由 prototype.html 自动导出，请勿手工编辑；修改请回到原型。 */
+/* ============================================================
+   MN Design Tokens 0.8.0
+   命名统一前缀 --mn-*，取代 0.7.12 三套互不兼容的变量：
+     studyhub : --text / --muted / --panel / --line
+     quiz     : --tx / --tx-2 / --tx-3 / --glass
+     vocab    : --fg / --fg-2 / --card / --hairline
+   ============================================================ */
+:root {
+  color-scheme: light;
+
+  /* ---- 字体 ---- */
+  --mn-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+             "Hiragino Sans GB", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --mn-font-mono: "SF Mono", ui-monospace, "PingFang SC", monospace;
+  --mn-fs-caption: 11px;
+  --mn-fs-footnote: 12px;
+  --mn-fs-body: 14px;
+  --mn-fs-callout: 15px;
+  --mn-fs-title3: 17px;
+  --mn-fs-title2: 22px;
+  --mn-fs-title1: 28px;
+  --mn-fs-display: 34px;
+  --mn-lh-tight: 1.25;
+  --mn-lh-body: 1.55;
+  --mn-fw-regular: 400;
+  --mn-fw-medium: 500;
+  --mn-fw-semibold: 600;
+
+  /* ---- 间距（4pt 栅格） ---- */
+  --mn-sp-1: 4px;  --mn-sp-2: 8px;  --mn-sp-3: 12px; --mn-sp-4: 16px;
+  --mn-sp-5: 20px; --mn-sp-6: 24px; --mn-sp-8: 32px; --mn-sp-10: 40px;
+  --mn-sp-12: 48px;
+
+  /* ---- 圆角 ---- */
+  --mn-r-xs: 6px; --mn-r-sm: 10px; --mn-r-md: 14px;
+  --mn-r-lg: 18px; --mn-r-xl: 24px; --mn-r-pill: 999px;
+
+  /* ---- 动效 ---- */
+  --mn-ease: cubic-bezier(.32, .72, 0, 1);
+  --mn-ease-out: cubic-bezier(.16, 1, .3, 1);
+  --mn-dur-fast: 180ms;
+  --mn-dur: 220ms;
+  --mn-dur-slow: 320ms;
+
+  /* ---- 浅色色板：低饱和中性为底，蓝色为唯一主强调 ---- */
+  --mn-bg: #f5f5f7;
+  --mn-bg-subtle: #fafafc;
+  --mn-surface: #ffffff;
+  --mn-surface-2: #fbfbfd;
+  --mn-surface-3: #f0f0f3;
+  --mn-surface-inset: #f2f2f5;
+
+  --mn-text: #1d1d1f;
+  --mn-text-2: #55555b;
+  --mn-text-3: #8a8a90;
+  --mn-text-inverse: #ffffff;
+
+  --mn-border: rgba(0, 0, 0, .085);
+  --mn-border-strong: rgba(0, 0, 0, .16);
+  --mn-hairline: rgba(0, 0, 0, .055);
+
+  --mn-accent: #0071e3;
+  --mn-accent-hover: #0077ed;
+  --mn-accent-pressed: #006edb;
+  --mn-accent-soft: rgba(0, 113, 227, .09);
+  --mn-accent-soft-2: rgba(0, 113, 227, .15);
+  --mn-on-accent: #ffffff;
+
+  --mn-ok: #2e8b57;
+  --mn-ok-soft: rgba(46, 139, 87, .10);
+  --mn-warn: #bd7410;
+  --mn-warn-soft: rgba(189, 116, 16, .11);
+  --mn-danger: #cf3f3f;
+  --mn-danger-soft: rgba(207, 63, 63, .10);
+  --mn-info: #5b6b8c;
+  --mn-info-soft: rgba(91, 107, 140, .10);
+
+  /* 业务语义色：刷题 / 背诵保持可区分，但饱和度收敛 */
+  --mn-quiz: #c9564e;
+  --mn-vocab: #3a76c4;
+
+  /* ---- 阴影：浅色靠柔和投影建立层级 ---- */
+  --mn-shadow-sm: 0 1px 2px rgba(22, 26, 40, .05), 0 2px 8px rgba(22, 26, 40, .04);
+  --mn-shadow-md: 0 2px 6px rgba(22, 26, 40, .06), 0 12px 28px rgba(22, 26, 40, .08);
+  --mn-shadow-lg: 0 8px 20px rgba(22, 26, 40, .10), 0 28px 64px rgba(22, 26, 40, .14);
+  --mn-shadow-focus: 0 0 0 3px rgba(0, 113, 227, .28);
+
+  /* ---- 材质：仅导航 / 悬浮工具栏 / 弹层使用，内容卡片保持不透明 ---- */
+  --mn-glass-bg: rgba(255, 255, 255, .74);
+  --mn-glass-bg-strong: rgba(255, 255, 255, .88);
+  --mn-glass-border: rgba(255, 255, 255, .72);
+  --mn-glass-blur: blur(20px) saturate(160%);
+  --mn-glass-shadow: 0 1px 2px rgba(22, 26, 40, .06), 0 10px 30px rgba(22, 26, 40, .10);
+  --mn-scrim: rgba(20, 24, 34, .28);
+
+  /* ---- 布局 ---- */
+  --mn-sidebar-w: 232px;
+  --mn-context-w: 296px;
+  --mn-drag-h: 36px;
+  --mn-toolbar-h: 56px;
+}
+
+/* 深色：独立色板。抬高面更亮、描边更明显、阴影更弱、强调色更亮更柔。 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --mn-bg: #111216;
+  --mn-bg-subtle: #151619;
+  --mn-surface: #1c1e23;
+  --mn-surface-2: #22242a;
+  --mn-surface-3: #2a2d34;
+  --mn-surface-inset: #17191e;
+
+  --mn-text: #f2f2f5;
+  --mn-text-2: #a8aab2;
+  --mn-text-3: #74777f;
+  --mn-text-inverse: #15161a;
+
+  --mn-border: rgba(255, 255, 255, .10);
+  --mn-border-strong: rgba(255, 255, 255, .19);
+  --mn-hairline: rgba(255, 255, 255, .065);
+
+  --mn-accent: #5aa2ff;
+  --mn-accent-hover: #77b3ff;
+  --mn-accent-pressed: #4a95f5;
+  --mn-accent-soft: rgba(90, 162, 255, .13);
+  --mn-accent-soft-2: rgba(90, 162, 255, .22);
+  --mn-on-accent: #0d1622;
+
+  --mn-ok: #62c88b;
+  --mn-ok-soft: rgba(98, 200, 139, .14);
+  --mn-warn: #e2ac5c;
+  --mn-warn-soft: rgba(226, 172, 92, .14);
+  --mn-danger: #f47f79;
+  --mn-danger-soft: rgba(244, 127, 121, .14);
+  --mn-info: #9aa8c4;
+  --mn-info-soft: rgba(154, 168, 196, .13);
+
+  --mn-quiz: #e08279;
+  --mn-vocab: #79a9ea;
+
+  --mn-shadow-sm: 0 1px 2px rgba(0, 0, 0, .28);
+  --mn-shadow-md: 0 2px 8px rgba(0, 0, 0, .34), 0 14px 34px rgba(0, 0, 0, .26);
+  --mn-shadow-lg: 0 10px 26px rgba(0, 0, 0, .44), 0 32px 72px rgba(0, 0, 0, .40);
+  --mn-shadow-focus: 0 0 0 3px rgba(90, 162, 255, .38);
+
+  --mn-glass-bg: rgba(28, 30, 35, .76);
+  --mn-glass-bg-strong: rgba(28, 30, 35, .92);
+  --mn-glass-border: rgba(255, 255, 255, .10);
+  --mn-glass-blur: blur(20px) saturate(150%);
+  --mn-glass-shadow: 0 1px 2px rgba(0, 0, 0, .30), 0 12px 34px rgba(0, 0, 0, .40);
+  --mn-scrim: rgba(0, 0, 0, .58);
+}
+
+/* 不支持 backdrop-filter 时的降级：改用不透明面，绝不影响文字可读性 */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  :root {
+    --mn-glass-bg: var(--mn-surface);
+    --mn-glass-bg-strong: var(--mn-surface);
+    --mn-glass-blur: none;
+  }
+}
+
+/* 减少动态效果：同时关 transition 与 animation（0.7.12 只关了前者） */
+@media (prefers-reduced-motion: reduce) {
+  :root { --mn-dur-fast: 0ms; --mn-dur: 0ms; --mn-dur-slow: 0ms; }
+  *, *::before, *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

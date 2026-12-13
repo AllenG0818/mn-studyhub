@@ -1,0 +1,166 @@
+/* ============================================================
+   MN UI 0.8.0 · 第六阶段第 5 步：刷题界面（视觉层）
+   ------------------------------------------------------------
+   作用域：仅刷题插件（config/plugins.json 的 styles 只登记给它）。
+   本文件只美化既有 DOM：题干 / 选项 / 解析 / 分析图表 / 浮窗工具条 /
+   文档卡片，绝不新增节点、不改 data-act / id / class / 事件 / 业务数据。
+
+   功能性保护：只写视觉属性；不写 display / position / overflow /
+   visibility / pointer-events / width / height / content / z-index；
+   尤其不动 .q-tools-body[hidden] 与 .fl-dock[data-folded] 的显隐语义，
+   折叠 / 展开仍完全由 0.7.12 业务 JS 控制。颜色只消费 --mn-*。
+   ============================================================ */
+
+/* ---- 题干与作答区 ---- */
+.q-focus, .q-text, .q-eyebrow, .q-meta { color: var(--mn-text); }
+.q-eyebrow { color: var(--mn-text-3); font-size: var(--mn-fs-caption); letter-spacing: .06em; }
+.q-meta, .q-meta .num { color: var(--mn-text-2); font-variant-numeric: tabular-nums; }
+.q-seq {
+  background: var(--mn-accent-soft); border-radius: var(--mn-r-pill);
+  color: var(--mn-accent); font-variant-numeric: tabular-nums;
+}
+.q-focus .card, .q-tools-body .card, .az-card, .fl-card, .doc-card {
+  background: var(--mn-surface);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg);
+  box-shadow: var(--mn-shadow-sm);
+}
+.q-focus .card h2, .q-focus .card h3, .az-card h4, .doc-card h2, .doc-card h3 {
+  color: var(--mn-text); letter-spacing: -.01em; font-weight: var(--mn-fw-semibold);
+}
+.answer, .answer-body { color: var(--mn-text-2); }
+.answer-label {
+  color: var(--mn-text-3); font-size: var(--mn-fs-footnote); letter-spacing: .04em;
+}
+.choice-head { color: var(--mn-text-2); font-size: var(--mn-fs-footnote); }
+.choice-list { gap: var(--mn-sp-2); }
+.choice-opt {
+  background: var(--mn-surface-2);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-md);
+  color: var(--mn-text);
+  transition: background var(--mn-dur-fast) var(--mn-ease),
+              border-color var(--mn-dur-fast) var(--mn-ease),
+              box-shadow var(--mn-dur-fast) var(--mn-ease);
+}
+.choice-opt:hover:not(:disabled) {
+  background: var(--mn-accent-soft); border-color: var(--mn-accent);
+}
+.choice-opt.picked { background: var(--mn-accent-soft); border-color: var(--mn-accent); }
+.choice-opt.right { background: var(--mn-ok-soft); border-color: var(--mn-ok); }
+.choice-opt.wrong { background: var(--mn-danger-soft); border-color: var(--mn-danger); }
+.opt-key, .opt-mark {
+  background: var(--mn-surface-3); border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm); color: var(--mn-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.choice-opt.picked .opt-key { background: var(--mn-accent-soft-2); color: var(--mn-accent); }
+.choice-opt.right .opt-key, .choice-opt.right .opt-mark {
+  background: var(--mn-ok-soft); border-color: var(--mn-ok); color: var(--mn-ok);
+}
+.choice-opt.wrong .opt-key, .choice-opt.wrong .opt-mark {
+  background: var(--mn-danger-soft); border-color: var(--mn-danger); color: var(--mn-danger);
+}
+.choice-feedback.ok, .choice-reasons .tbtn.ok, .chip.ok, .fl-b.ok {
+  background: var(--mn-ok-soft); border-color: var(--mn-ok); color: var(--mn-ok);
+}
+.choice-feedback.bad, .chip.bad, .fl-b.bad {
+  background: var(--mn-danger-soft); border-color: var(--mn-danger); color: var(--mn-danger);
+}
+.choice-tag, .chip, .badge, .ai-badge {
+  border: 1px solid var(--mn-border); border-radius: var(--mn-r-pill);
+  background: var(--mn-surface-3); color: var(--mn-text-2);
+  font-size: var(--mn-fs-caption); font-weight: var(--mn-fw-medium);
+}
+
+/* ---- 分析图表 / 知识点统计：只统一色板，不改图表计算与数据 ---- */
+.az-card, .az-pie-card, .az-donut-card { background: var(--mn-surface-2); }
+.az-sec-head, .az-arch-tabs, .az-day-seg { color: var(--mn-text-2); }
+.az-arch-tab.on, .tab.on, .seg-item.on {
+  background: var(--mn-accent-soft); border-color: var(--mn-accent); color: var(--mn-accent);
+}
+.az-arch-tab, .tab, .seg-item, .az-lvbtns button {
+  border: 1px solid var(--mn-border); border-radius: var(--mn-r-sm);
+  background: var(--mn-surface-2); color: var(--mn-text-2);
+}
+.az-kpi, .az-day-kpi {
+  background: var(--mn-surface-2); border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-md);
+}
+.az-kpi .t, .az-day-kpi span { color: var(--mn-text-3); font-size: var(--mn-fs-caption); }
+.az-kpi .n, .az-day-kpi b {
+  color: var(--mn-text); font-variant-numeric: tabular-nums;
+  font-size: var(--mn-fs-title3); font-weight: var(--mn-fw-semibold);
+}
+.az-kpi .n.ok, .az-day-kpi.hit b { color: var(--mn-ok); }
+.az-kpi .n.bad, .az-day-kpi.miss b { color: var(--mn-danger); }
+.az-kp-row, .az-mind-row, .az-tier-row { border-bottom: 1px solid var(--mn-hairline); }
+.az-kp-row .az-val, .batch-row .b-badge { font-variant-numeric: tabular-nums; }
+.az-legend b { color: var(--mn-text-2); }
+.az-empty, .az-day-empty, .empty { color: var(--mn-text-3); }
+.az-check .warn { color: var(--mn-warn); }
+
+/* ---- 批量批改 / 题目识别结果 ---- */
+.batch-row, .batch-head {
+  background: var(--mn-surface-2); border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-sm);
+}
+.batch-row.ok { border-left: 3px solid var(--mn-ok); }
+.batch-row.bad { border-left: 3px solid var(--mn-danger); }
+.batch-row .b-stem { color: var(--mn-text); }
+.batch-row .b-reasons { color: var(--mn-text-2); }
+.batch-row .b-seq { color: var(--mn-text-3); font-variant-numeric: tabular-nums; }
+
+/* ---- 悬浮工具条 / 卡片：玻璃材质只用于浮层，内容卡片保持不透明 ---- */
+.fl-dock .fl-card, .fl-tab, .q-tools-toggle {
+  background: var(--mn-glass-bg-strong);
+  -webkit-backdrop-filter: var(--mn-glass-blur);
+  backdrop-filter: var(--mn-glass-blur);
+  border: 1px solid var(--mn-glass-border);
+  border-radius: var(--mn-r-md);
+  box-shadow: var(--mn-glass-shadow);
+}
+.q-tools-toggle.on { border-color: var(--mn-accent); color: var(--mn-accent); }
+.q-tools-body { color: var(--mn-text-2); }
+.fl-bar { background: var(--mn-surface-3); border-radius: var(--mn-r-pill); }
+.fl-bar i { background: var(--mn-accent); border-radius: var(--mn-r-pill); }
+.fl-head, .fl-foot { border-bottom: 1px solid var(--mn-hairline); color: var(--mn-text-2); }
+
+/* ---- 文档卡片 / 代码 / 表格 ---- */
+.doc-card p, .doc-card li, .doc-card td { color: var(--mn-text-2); }
+.doc-card th {
+  background: var(--mn-surface-3); color: var(--mn-text-2);
+  border-bottom: 1px solid var(--mn-border);
+}
+.doc-card td, .doc-card table { border-color: var(--mn-hairline); }
+.doc-card code, .doc-card pre {
+  background: var(--mn-surface-inset); border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-sm); font-family: var(--mn-font-mono); color: var(--mn-text);
+}
+.doc-note { background: var(--mn-info-soft); border-radius: var(--mn-r-sm); color: var(--mn-text-2); }
+#status { color: var(--mn-text-2); }
+#status.err { color: var(--mn-danger); }
+
+/* ---- 通用按钮 / 输入：只改皮肤，不改点击区域与事件 ---- */
+.btn {
+  background: var(--mn-surface-2); border: 1px solid var(--mn-border-strong);
+  border-radius: var(--mn-r-sm); color: var(--mn-text);
+}
+.btn.primary {
+  background: var(--mn-accent); border-color: var(--mn-accent); color: var(--mn-on-accent);
+}
+.btn.danger { border-color: var(--mn-danger); color: var(--mn-danger); }
+.btn:focus-visible, .choice-opt:focus-visible, .seg-item:focus-visible,
+.tab:focus-visible, input:focus-visible, select:focus-visible {
+  outline: none; box-shadow: var(--mn-shadow-focus);
+}
+
+/* ---- 降级与减少动效 ---- */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .fl-dock .fl-card, .fl-tab, .q-tools-toggle { background: var(--mn-surface); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-focus *, .choice-list *, .az-card *, .fl-dock * {
+    transition-duration: 0ms !important; animation-duration: 0ms !important;
+  }
+}

@@ -1,0 +1,229 @@
+/* ============================================================
+   MN UI 0.8.0 · 第六阶段第 4 步：文档中心 / 资料库 / Pin / 学习稿
+   ------------------------------------------------------------
+   作用域：学习中枢 docs / pins / vault 三个 tab，以及三插件共用的
+   「三插件文档中心」教程弹层（.tut-*）。全部是既有 DOM，不新增页面、
+   不新增节点、不改 data-act / id / class / 事件 / 业务数据。
+
+   功能性保护：只写视觉属性，不写 display / position / overflow /
+   visibility / pointer-events / width / height / content / z-index；
+   颜色只消费 --mn-*；Markdown 正文、卡片、目录树、Pin 表单全部保留
+   原有可点击区域与滚动容器（尤其不动 .vault-tree 的 overflow）。
+   ============================================================ */
+:root {
+  --mn-doc-code-bg: var(--mn-surface-inset);
+}
+
+/* ---- 学习稿：分栏容器 / 标签 / 工具条 ---- */
+html[data-mn-view="docs"] #main .doc-window,
+html[data-mn-view="docs"] #main .doc-pane,
+html[data-mn-view="docs"] #main .doc-split {
+  background: var(--mn-surface);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg);
+  box-shadow: var(--mn-shadow-sm);
+}
+html[data-mn-view="docs"] #main .doc-window-head,
+html[data-mn-view="docs"] #main .doc-pane-head,
+html[data-mn-view="docs"] #main .doc-pane-head .t {
+  color: var(--mn-text);
+  border-bottom: 1px solid var(--mn-hairline);
+}
+html[data-mn-view="docs"] #main .doc-pane-head .s,
+html[data-mn-view="docs"] #main .doc-window-head .s {
+  color: var(--mn-text-3); font-size: var(--mn-fs-footnote);
+}
+html[data-mn-view="docs"] #main .doc-tabs,
+html[data-mn-view="docs"] #main .doc-modes { border-bottom: 1px solid var(--mn-hairline); }
+html[data-mn-view="docs"] #main .doc-tab,
+html[data-mn-view="docs"] #main .doc-modes button {
+  background: var(--mn-surface-2);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm) var(--mn-r-sm) 0 0;
+  color: var(--mn-text-2);
+  font-size: var(--mn-fs-footnote);
+}
+html[data-mn-view="docs"] #main .doc-tab.on,
+html[data-mn-view="docs"] #main .doc-modes button.on {
+  background: var(--mn-accent-soft);
+  border-color: var(--mn-accent);
+  color: var(--mn-accent);
+  font-weight: var(--mn-fw-semibold);
+}
+html[data-mn-view="docs"] #main .doc-tool,
+html[data-mn-view="docs"] #main .md-tb-btn {
+  background: var(--mn-surface-2);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm);
+  color: var(--mn-text-2);
+}
+html[data-mn-view="docs"] #main .doc-tool.on,
+html[data-mn-view="docs"] #main .md-tb-btn:active {
+  background: var(--mn-accent-soft-2); border-color: var(--mn-accent); color: var(--mn-accent);
+}
+html[data-mn-view="docs"] #main .doc-toc {
+  background: var(--mn-surface-2);
+  border-right: 1px solid var(--mn-hairline);
+}
+html[data-mn-view="docs"] #main .doc-toc .tt,
+html[data-mn-view="docs"] #main .doc-toc button { color: var(--mn-text-2); }
+html[data-mn-view="docs"] #main .doc-toc button.l2 { color: var(--mn-text-3); }
+html[data-mn-view="docs"] #main .doc-title-input {
+  background: var(--mn-surface);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm);
+  color: var(--mn-text);
+  font-size: var(--mn-fs-title3);
+  font-weight: var(--mn-fw-semibold);
+}
+
+/* ---- 学习稿 Markdown 正文：排版统一，代码块与表格只改皮肤 ---- */
+html[data-mn-view="docs"] #main .md-body { color: var(--mn-text); line-height: var(--mn-lh-body); }
+html[data-mn-view="docs"] #main .md-body h1,
+html[data-mn-view="docs"] #main .md-body h2,
+html[data-mn-view="docs"] #main .md-body h3 { color: var(--mn-text); letter-spacing: -.01em; }
+html[data-mn-view="docs"] #main .md-body blockquote {
+  border-left: 3px solid var(--mn-accent);
+  background: var(--mn-accent-soft);
+  border-radius: 0 var(--mn-r-sm) var(--mn-r-sm) 0;
+  color: var(--mn-text-2);
+}
+html[data-mn-view="docs"] #main .md-body code,
+html[data-mn-view="docs"] #main .md-fallback {
+  background: var(--mn-doc-code-bg);
+  border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-xs);
+  font-family: var(--mn-font-mono);
+  color: var(--mn-text);
+}
+html[data-mn-view="docs"] #main .md-body table {
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+html[data-mn-view="docs"] #main .md-body th {
+  background: var(--mn-surface-3); color: var(--mn-text-2);
+  border-bottom: 1px solid var(--mn-border);
+}
+html[data-mn-view="docs"] #main .md-body td { border-bottom: 1px solid var(--mn-hairline); }
+html[data-mn-view="docs"] #main .md-figure img,
+html[data-mn-view="docs"] #main .md-body img {
+  border: 1px solid var(--mn-border); border-radius: var(--mn-r-md);
+}
+html[data-mn-view="docs"] #main .doc-banner {
+  background: var(--mn-info-soft); border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-md); color: var(--mn-text-2);
+}
+
+/* ---- Pin 中控台：卡片 / 筛选 / 目录树 / 表单 ---- */
+html[data-mn-view="pins"] #main .pin-main,
+html[data-mn-view="pins"] #main .pin-body,
+html[data-mn-view="pins"] #main .pin-list,
+html[data-mn-view="pins"] #main .pin-form {
+  background: var(--mn-surface);
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg);
+  box-shadow: var(--mn-shadow-sm);
+}
+html[data-mn-view="pins"] #main .pin-title,
+html[data-mn-view="pins"] #main .pn-n { color: var(--mn-text); }
+html[data-mn-view="pins"] #main .pin-flab,
+html[data-mn-view="pins"] #main .pin-note,
+html[data-mn-view="pins"] #main .pin-foot { color: var(--mn-text-3); font-size: var(--mn-fs-footnote); }
+html[data-mn-view="pins"] #main .pin-chip,
+html[data-mn-view="pins"] #main .pin-badge {
+  background: var(--mn-surface-3); border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-pill); color: var(--mn-text-2);
+  font-size: var(--mn-fs-caption);
+}
+html[data-mn-view="pins"] #main .pin-chip.on {
+  background: var(--mn-accent-soft); border-color: var(--mn-accent); color: var(--mn-accent);
+}
+html[data-mn-view="pins"] #main .pin-folder.on { background: var(--mn-accent-soft); }
+html[data-mn-view="pins"] #main .pin-folder .pf-n { color: var(--mn-text); }
+html[data-mn-view="pins"] #main .pin-folder .pf-c { color: var(--mn-text-3); }
+html[data-mn-view="pins"] #main .pin-input,
+html[data-mn-view="pins"] #main .pin-select,
+html[data-mn-view="pins"] #main .pin-form input,
+html[data-mn-view="pins"] #main .pin-form select,
+html[data-mn-view="pins"] #main .pin-form textarea {
+  background: var(--mn-surface-2); border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm); color: var(--mn-text);
+}
+html[data-mn-view="pins"] #main .pin-empty { color: var(--mn-text-3); }
+html[data-mn-view="pins"] #main .pin-crumb { color: var(--mn-text-3); }
+
+/* ---- 资料库：层级树保持原有滚动容器，只统一行 / KPI / 详情皮肤 ---- */
+html[data-mn-view="vault"] #main .vault-box,
+html[data-mn-view="vault"] #main .vault-detail {
+  background: var(--mn-surface); border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-lg); box-shadow: var(--mn-shadow-sm);
+}
+html[data-mn-view="vault"] #main .vault-hd .vh-m { color: var(--mn-text-3); }
+html[data-mn-view="vault"] #main .vault-kpi {
+  background: var(--mn-surface-2); border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-md);
+}
+html[data-mn-view="vault"] #main .vault-kpi .k { color: var(--mn-text-3); }
+html[data-mn-view="vault"] #main .vault-kpi .v {
+  color: var(--mn-text); font-variant-numeric: tabular-nums;
+}
+html[data-mn-view="vault"] #main .vault-row { border-radius: var(--mn-r-sm); }
+html[data-mn-view="vault"] #main .vault-row.sel {
+  background: var(--mn-accent-soft); color: var(--mn-accent);
+}
+html[data-mn-view="vault"] #main .vault-row .vr-n { color: var(--mn-text-2); }
+html[data-mn-view="vault"] #main .vault-row.is-folder .vr-n { color: var(--mn-text); }
+html[data-mn-view="vault"] #main .vault-detail pre {
+  background: var(--mn-doc-code-bg); border: 1px solid var(--mn-hairline);
+  border-radius: var(--mn-r-sm); font-family: var(--mn-font-mono);
+}
+html[data-mn-view="vault"] #main .vault-empty { color: var(--mn-text-3); }
+html[data-mn-view="vault"] #main .vault-crumb { color: var(--mn-text-3); }
+
+/* ---- 三插件文档中心（教程弹层）：浮层允许玻璃材质 ---- */
+.tut-mask { background: var(--mn-scrim); }
+.tut-panel {
+  background: var(--mn-glass-bg-strong);
+  -webkit-backdrop-filter: var(--mn-glass-blur);
+  backdrop-filter: var(--mn-glass-blur);
+  border: 1px solid var(--mn-glass-border);
+  border-radius: var(--mn-r-xl);
+  box-shadow: var(--mn-shadow-lg);
+}
+.tut-head { border-bottom: 1px solid var(--mn-hairline); }
+.tut-title b { color: var(--mn-text); }
+.tut-title small { color: var(--mn-text-3); }
+.tut-logo {
+  background: var(--mn-accent-soft); border-radius: var(--mn-r-pill); color: var(--mn-accent);
+}
+.tut-q {
+  background: var(--mn-surface-2); border: 1px solid var(--mn-border);
+  border-radius: var(--mn-r-sm); color: var(--mn-text);
+}
+.tut-toc { border-right: 1px solid var(--mn-hairline); }
+.tut-toc button { color: var(--mn-text-2); border-radius: var(--mn-r-sm); }
+.tut-toc button.on { background: var(--mn-accent-soft); color: var(--mn-accent); }
+.tut-body { color: var(--mn-text); }
+.tut-foot { border-top: 1px solid var(--mn-hairline); }
+.tut-foot-note { color: var(--mn-text-3); font-size: var(--mn-fs-footnote); }
+
+/* ---- 焦点可见性 ---- */
+html[data-mn-view="docs"] #main button:focus-visible,
+html[data-mn-view="pins"] #main button:focus-visible,
+html[data-mn-view="vault"] #main button:focus-visible,
+.tut-panel button:focus-visible { outline: none; box-shadow: var(--mn-shadow-focus); }
+
+/* ---- 降级与减少动效 ---- */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .tut-panel { background: var(--mn-surface); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-mn-view="docs"] #main *,
+  html[data-mn-view="pins"] #main *,
+  html[data-mn-view="vault"] #main *,
+  .tut-panel * {
+    transition-duration: 0ms !important; animation-duration: 0ms !important;
+  }
+}

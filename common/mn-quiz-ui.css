@@ -1,0 +1,413 @@
+/* ============================================================
+   MN Quiz UI Upgrade · v1.2.0 三目录单侧栏合并
+   ------------------------------------------------------------
+   全部规则由 html[data-mn-ui="on"] 总开关约束：MNQuizUI.disable()
+   移除该属性并拆掉合并 DOM 后，所有增强立即失效，可一键还原基线。
+
+   v1.2.0 关键变化：
+     1. 删掉 v1.1.0「背诵页隐藏宿主 #side」的规则 —— 用户要的不是
+        「藏掉一条」，而是「把知识点目录与顶部选项并进宿主侧栏」。
+     2. #side[data-mn-mode="knowledge"] 时宿主侧栏变 flex column 撑满，
+        题目录相关控件让位给 #side-zone；三个 tab 的高亮由属性决定，
+        不受宿主 syncSideModeBtns() 抢写 .on 影响。
+     3. #side-zone 镜像分区 shadow 内的 .toolbar / .sidebar：分区 CSS
+        在 shadow 内不穿透，这里手写一份紧凑竖排样式，全部复用刷题
+        --mn-* / --accent / --tx 变量，视觉与刷题模板保持一致。
+   ============================================================ */
+
+/* ---- ① 题干 + 选项合成一张连续的突出卡片 ---------------------------- */
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .q,
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .choice-head,
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .judge-head,
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .choice-list,
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .judge-list {
+  box-sizing: border-box;
+}
+
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .q {
+  margin-bottom: 0;
+  border: 2px solid rgba(47, 111, 208, .55);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 8px 26px rgba(47, 111, 208, .14);
+  overflow: hidden;
+}
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .q .q-focus {
+  border-left: 4px solid var(--mn-accent, #2f6fd0);
+  background: rgba(232, 241, 255, .62);
+  border-radius: 12px 12px 0 0;
+}
+:root[data-theme="dark"] #quiz-body[data-mn-qgroup="on"] > .q .q-focus {
+  background: rgba(47, 111, 208, .16);
+}
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .q .q-focus .q-text {
+  font-size: 18px;
+  line-height: 1.9;
+  font-weight: 600;
+  color: var(--mn-text, #1c2534);
+}
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .q .q-focus .q-eyebrow {
+  color: var(--mn-accent, #2f6fd0);
+  font-weight: 700;
+}
+
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .choice-head,
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .judge-head {
+  margin: 0;
+  padding: 10px 18px 8px;
+  border: 2px solid rgba(47, 111, 208, .55);
+  border-top: 0;
+  border-bottom: 0;
+  background: rgba(240, 246, 255, .78);
+  color: var(--mn-text-2, #5b6a80);
+}
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .choice-list,
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .judge-list {
+  margin-top: 0;
+  margin-bottom: 12px;
+  padding: 6px 18px 16px;
+  border: 2px solid rgba(47, 111, 208, .55);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  background: rgba(240, 246, 255, .78);
+  box-shadow: 0 10px 26px rgba(47, 111, 208, .10);
+}
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .choice-list .choice-opt,
+html[data-mn-ui="on"] #quiz-body[data-mn-qgroup="on"] > .judge-list .judge-opt {
+  background: var(--mn-surface, #fff);
+}
+:root[data-theme="dark"] #quiz-body[data-mn-qgroup="on"] > .choice-head,
+:root[data-theme="dark"] #quiz-body[data-mn-qgroup="on"] > .judge-head,
+:root[data-theme="dark"] #quiz-body[data-mn-qgroup="on"] > .choice-list,
+:root[data-theme="dark"] #quiz-body[data-mn-qgroup="on"] > .judge-list {
+  background: rgba(47, 111, 208, .12);
+}
+
+/* ---- ② AI 工具条：已由脚本移到题目+选项之后，降级为次级工具区 -------- */
+html[data-mn-ui="on"] #quiz-body > .q-tools {
+  margin: 0 0 10px;
+  opacity: .92;
+}
+html[data-mn-ui="on"] #quiz-body > .q-tools .q-tools-toggle {
+  background: var(--mn-surface-3, #eef2f7);
+  border-color: var(--mn-border, rgba(60, 80, 110, .14));
+}
+html[data-mn-ui="on"] #quiz-body > #q-ai-out {
+  margin-top: 4px;
+}
+
+/* ---- ③ 批注按钮：流内元素，不做 absolute（避免被裁到题干左下角） ---- */
+.mn-annotate-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.mn-annotate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  border: 1px solid rgba(47, 111, 208, .5);
+  border-radius: 999px;
+  background: var(--mn-accent-soft, #eaf2ff);
+  color: var(--mn-accent, #2f6fd0);
+  cursor: pointer;
+}
+.mn-annotate:hover:not(:disabled) {
+  background: var(--mn-accent, #2f6fd0);
+  color: #fff;
+}
+.mn-annotate:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.mn-annotate-wrap[data-mn-msg]:not([data-mn-msg=""])::after {
+  content: attr(data-mn-msg);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--mn-text-2, #5b6a80);
+}
+
+/* ---- ④ 高度撑满：把截图里下半屏空白变成可用内容区 ------------------
+   只在刷题页生效；其他页签的 .hidden 有 !important，不会被这里覆盖。 */
+html[data-mn-ui="on"][data-mn-page="quiz"] .layout {
+  min-height: calc(100vh - 96px);
+  min-height: calc(100dvh - 96px);
+  align-items: stretch;
+}
+html[data-mn-ui="on"][data-mn-page="quiz"] .layout > main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+html[data-mn-ui="on"][data-mn-page="quiz"] #view-quiz {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+html[data-mn-ui="on"][data-mn-page="quiz"] #quiz-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+html[data-mn-ui="on"][data-mn-page="quiz"] #quiz-body > .q-nav {
+  margin-top: auto;
+  padding-top: 12px;
+}
+html[data-mn-ui="on"][data-mn-page="quiz"] #quiz-body > .answer,
+html[data-mn-ui="on"][data-mn-page="quiz"] #quiz-body > #q-ai-out:not(:empty) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* 左侧题目录栏跟着 stretch 铺满，不再只占上半屏 */
+html[data-mn-ui="on"][data-mn-page="quiz"] #side {
+  align-self: stretch;
+  height: auto;
+  max-height: none !important;
+}
+
+/* 高度档：按可用高度放大题干 / 选项，宽度三档字阶仍由基线保留 */
+html[data-mn-ui="on"][data-mn-main-h="tall"] #quiz-body[data-mn-qgroup="on"] > .q .q-focus {
+  padding: 22px 20px 24px;
+}
+html[data-mn-ui="on"][data-mn-main-h="tall"] #quiz-body[data-mn-qgroup="on"] > .q .q-focus .q-text {
+  font-size: 19px;
+  line-height: 2;
+}
+html[data-mn-ui="on"][data-mn-main-h="tall"] #quiz-body > .choice-opt,
+html[data-mn-ui="on"][data-mn-main-h="tall"] #quiz-body > .judge-opt {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  font-size: 15px;
+}
+html[data-mn-ui="on"][data-mn-main-h="short"] #quiz-body[data-mn-qgroup="on"] > .q .q-focus .q-text {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ---- ⑤ 背诵页：宿主侧栏保留并撑满（v1.2.0 不再隐藏 #side） ----------
+   主开关用 data-mn-merge（由 setMode 直接写，比任何页签观察都可靠），
+   data-mn-page 只作为并列的第二通道；两者都指向同一套撑满布局。 */
+html[data-mn-ui="on"][data-mn-merge="on"] #layout,
+html[data-mn-ui="on"][data-mn-page="recite"] #layout {
+  min-height: calc(100vh - 96px);
+  min-height: calc(100dvh - 96px);
+  align-items: stretch;
+}
+html[data-mn-ui="on"][data-mn-merge="on"] #layout > main,
+html[data-mn-ui="on"][data-mn-page="recite"] #layout > main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+html[data-mn-ui="on"][data-mn-merge="on"] #view-recite,
+html[data-mn-ui="on"][data-mn-page="recite"] #view-recite {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+html[data-mn-ui="on"][data-mn-merge="on"] #mnz-slot,
+html[data-mn-ui="on"][data-mn-page="recite"] #mnz-slot {
+  height: calc(100vh - 96px);
+  height: calc(100dvh - 96px);
+}
+html[data-mn-ui="on"][data-mn-merge="on"] #side,
+html[data-mn-ui="on"][data-mn-page="recite"] #side {
+  align-self: stretch;
+  height: auto;
+  max-height: none !important;
+}
+
+/* ---- ⑥ 三目录互切 + 顶部选项 / 知识点目录搬进侧栏 -------------------- */
+/* 三个 tab 必须同一行排开：宿主 .side-view 是 flex，窄侧栏（默认 252px）
+   放不下「题目目录 / 错题目录 / 知识点目录」三段 4 字中文，
+   v1.2.0 误加的 flex-wrap:wrap 让第三个 tab 掉到第二行
+   （真机反馈「知识点目录跑到题目目录和错题目录下面去了」）。
+   这里改为单行 + 三等分 + 字号自适应，必要时用短标签兜底。 */
+html[data-mn-ui="on"] #side-mode {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+html[data-mn-ui="on"] #side-mode .tbtn {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 10.5px;
+  padding: 5px 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 侧栏更窄时（xs）进一步压缩，保证三个 tab 仍在同一行 */
+:root[data-side-size="xs"] html[data-mn-ui="on"] #side-mode .tbtn,
+html[data-mn-ui="on"] #side-mode .tbtn {
+  font-size: 10px;
+  letter-spacing: -0.2px;
+}
+/* knowledge 档压过宿主 syncSideModeBtns() 给 questions / wrong 的 .on */
+html[data-mn-ui="on"] #side[data-mn-mode="knowledge"] #side-mode .tbtn.on {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+html[data-mn-ui="on"] #side[data-mn-mode="knowledge"] [data-mn-sidemode="knowledge"] {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .96), rgba(238, 245, 255, .74));
+  color: var(--tx, #1c2534);
+  box-shadow: 0 2px 7px rgba(30, 55, 95, .12);
+  font-weight: 600;
+}
+:root[data-theme="dark"] #side[data-mn-mode="knowledge"] [data-mn-sidemode="knowledge"] {
+  background: linear-gradient(160deg, rgba(122, 150, 190, .5), rgba(74, 96, 130, .4));
+  color: #fff;
+}
+
+/* 知识点目录档：侧栏变纵向容器，题目录相关控件让位。
+   退场范围：#side-view（章节/顺序）、.toc-bar（筛选与搜索）、
+   #toc-body（题目目录树，含 .toc-sum 统计块）、#toc-md（Markdown 目录）。
+   .side-head（「目录」标题）与 .side-sets（学习集选择）保留。
+   真机反馈「按不动 / 跑到下面去了」即因为题目目录树没退场，
+   两套目录上下并存，看起来像点击无效。 */
+html[data-mn-ui="on"] #side[data-mn-mode="knowledge"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html[data-mn-ui="on"] #side[data-mn-mode="knowledge"] #side-view,
+html[data-mn-ui="on"] #side[data-mn-mode="knowledge"] .toc-bar,
+html[data-mn-ui="on"] #side[data-mn-mode="knowledge"] #toc-body,
+html[data-mn-ui="on"] #side[data-mn-mode="knowledge"] #toc-md,
+html[data-mn-ui="on"] #side[data-mn-mode="knowledge"] .toc-sum {
+  display: none !important;
+}
+/* v1.4.0：显隐选择器去掉 html[data-mn-ui="on"] 前缀。
+   真机上该属性链未必落到 <html>，上一版因此退化成「普通 div 恒显示」，
+   出现「切到题目目录后知识点内容还在」。现在由 JS 直写内联
+   style.display 兜底，CSS 只负责显示时怎么排版。 */
+#side-zone {
+  display: none;
+  margin-top: 8px;
+  font-family: var(--mn-font, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 11px;
+  color: var(--mn-text, #1c2534);
+}
+#side-zone[data-mn-visible="1"] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  gap: 8px;
+}
+/* 镜像内部两个区块各自滚动，外层只负责整体滚动 */
+#side-zone .mnz-mirror {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+/* ---- ⑦ v1.5.0 镜像视觉：单一事实来源在 mn-quiz-ui.js 的 MIRROR_CSS ----
+   创建 #side-zone 的同一模块会把整套样式注入宿主 document（带
+   data-mn-merge-host-style 标记），因此不会出现「外部样式表没加载 →
+   镜像变成裸 HTML」。这里只留布局与层级兜底；配色 / 玻璃卡 / 胶囊行 /
+   L1 分组带的完整定义见 MIRROR_CSS。
+   所有取值都来自刷题模板 :root 的 --accent / --glass* / --tx* / --line，
+   与「题目目录」的 .glass 卡片、.side-view 分段、.toc-item 胶囊同源。
+   v1.5.0：L1 用浅蓝整行分组带 + 实心徽标 + 粗体蓝标题，L2+ 用缩进
+   浅色子行 + 描边小徽标，层级一眼可辨（参照 MarginNote 原生大纲）。 */
+#side-zone .mnz-mirror {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+#side-zone .toolbar,
+#side-zone .sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px;
+  border: 1px solid var(--glass-line, rgba(255, 255, 255, .88));
+  border-radius: 14px;
+  background: var(--glass, linear-gradient(138deg, rgba(255,255,255,.72), rgba(255,255,255,.40)));
+  box-shadow: var(--glass-shadow, 0 12px 30px rgba(30, 55, 95, .10));
+}
+#side-zone .tb-brand,
+#side-zone .tb-divider,
+#side-zone .sidebar > .scope-bar { display: none !important; }
+/* 层级兜底：data-lv 由分区 branchHtml() 输出，L1=0 / L2=1 / L3=2 … */
+#side-zone .zt-branch {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px dashed var(--line, rgba(38, 62, 98, .10));
+}
+#side-zone .cat-scroll > .zt-branch[data-lv="0"] {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+#side-zone .zt-branch[data-lv="1"] { border-left: 2px solid rgba(42, 111, 214, .28); }
+#side-zone .zt-branch[data-lv="2"] { border-left: 2px solid rgba(42, 111, 214, .18); }
+#side-zone .zt-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: var(--glass-2, linear-gradient(138deg, rgba(255,255,255,.58), rgba(255,255,255,.28)));
+}
+#side-zone .zt-branch[data-lv="0"] > .zt-head {
+  margin: 9px 0 5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--accent-bg, rgba(42, 111, 214, .10)), rgba(255, 255, 255, .18));
+}
+#side-zone .zt-branch[data-lv="0"] > .zt-head .zt-lv {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent, #2a6fd6);
+  color: #fff;
+}
+#side-zone .zt-branch[data-lv="0"] > .zt-head .zt-name {
+  color: var(--accent, #2a6fd6);
+  font-weight: 700;
+}
+#side-zone .zt-branch:not([data-lv="0"]) > .zt-head .zt-lv {
+  background: transparent;
+  border: 1px solid var(--line, rgba(38, 62, 98, .10));
+  color: var(--tx-3, #8997ab);
+}
+#side-zone .zt-lv,
+#side-zone .zt-count,
+#side-zone .side-count {
+  border-radius: 999px;
+  background: var(--accent-bg, rgba(42, 111, 214, .10));
+  color: var(--accent, #2a6fd6);
+}
+#side-zone:empty::after {
+  content: '点「知识点目录」查看背诵知识点';
+  display: block;
+  padding: 14px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--tx-2, #52627a);
+}
+
+/* 深色主题跟随刷题模板变量，不写死深色 */
+:root[data-theme="dark"] #quiz-body[data-mn-qgroup="on"] > .choice-list,
+:root[data-theme="dark"] #quiz-body[data-mn-qgroup="on"] > .judge-list {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #quiz-body[data-mn-qgroup="on"] > .q,
+  #quiz-body[data-mn-qgroup="on"] > .choice-list { transition: none; }
+}
