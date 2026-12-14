@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新日志 · MN StudyHub Changelog</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5% 3rem;max-width:68rem;background:#f4f1e8;color:#172720;font:1rem/1.65 system-ui,sans-serif}
+html[lang=zh-CN] body [lang=en],html[lang=en] body [lang=zh-CN],[hidden]{display:none}
+a{color:#224e3d;text-underline-offset:.22em}
+header,nav{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid #c8cec2}
+nav{position:sticky;top:0;background:#f4f1e8}
+h1{font:700 clamp(2.6rem,7vw,5rem)/1.2 Georgia,'Songti SC',serif;letter-spacing:-.04em;margin:2.5rem 0 1rem}
+p{margin:.3rem 0}small,output{color:#476156}small{display:block}
+input{border:1px solid #71857a;border-radius:.5rem;background:#fffdf7;padding:.6rem .85rem;font:inherit;max-width:100%;width:min(26rem,100%)}
+article{display:grid;grid-template-columns:14rem 1fr;gap:1rem;padding:1.4rem 0;border-bottom:1px solid #c8cec2;scroll-margin-top:10rem}
+article:target{background:#e7ece2}strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
+@media(max-width:700px){article{grid-template-columns:1fr;gap:.4rem}nav{gap:.45rem}article small{font-size:.84rem}}
+</style>
+<header><a id="home" href="./">← MN StudyHub</a><a href="https://github.com/AllenG0818/mn-studyhub/blob/main/CHANGELOG.md">GitHub ↗</a><a id="switch" href="?lang=en">English</a></header>
+<main>
+<h1 lang="zh-CN">更新日志</h1><h1 lang="en">Changelog</h1>
+<p lang="zh-CN">按中枢版本倒序排列，列出配套的刷题与背诵助手版本。同号修订收录在末尾。记录包含验收包和已暂停的原型，公开仓库仅提供部分模块。</p>
+<p lang="en">Newest StudyHub builds first, with matching Quiz and Recite versions. Same-number revisions appear at the end. Includes test builds and paused prototypes. Only selected modules are public.</p>
+<nav><input type="search" aria-label="搜索版本或功能" placeholder="搜索版本或功能，如 0.8.27、备份"><output aria-live="polite"></output></nav>
+<article id="v0.8.60">
+<div><strong>0.8.60</strong><small>Quiz 0.9.83 · Recite 0.2.47</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">联测版。增加 IndexedDB 副本分项校验、加密文件、同步卡加密和缺失项补入。移除生词 400 条与刷题 120 天的固定裁剪。原插件仍写入本地存储，目录收发依赖宿主授权。</p><p lang="en">Test build. Verify IndexedDB copies by section, encrypt exports and sync cards, and restore missing items. Removed the 400-word and 120-day truncation rules. Original stores remain active. Folder transfer requires host permission.</p></div></article>
+<article id="v0.8.59">
+<div><strong>0.8.59</strong><small>Quiz 0.9.82 · Recite 0.2.46</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">将原生 PDF 入库并入背诵助手。可按文档 ID 核对已有 PDF，避免在回执缺失时重复上传。</p><p lang="en">Integrated native PDF import into Recite. Check an existing document ID before retrying an import with a missing receipt.</p></div></article>
+<article id="v0.8.58">
+<div><strong>0.8.58</strong><small>Quiz 0.9.82 · Recite 0.2.45</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">增加独立外刊入库助手，处理面板无法直接上传 PDF 的情况。</p><p lang="en">Added a standalone article importer for hosts that block direct PDF uploads from the panel.</p></div></article>
+<article id="v0.8.57">
+<div><strong>0.8.57</strong><small>Quiz 0.9.82 · Recite 0.2.44</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">支持外刊生成 PDF、核对学习集中的文档，以及预览、补入和撤回生词与每日统计。</p><p lang="en">Generate article PDFs, verify study-set documents and preview, apply or undo vocabulary and daily statistics imports.</p></div></article>
+<article id="v0.8.56">
+<div><strong>0.8.56</strong><small>Quiz 0.9.81 · Recite 0.2.43</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">扩展备份加入可读外刊、译文、生词复习数据、每日刷题统计及 AI 关联摘要，区分空数据和未读到的数据。</p><p lang="en">Extended backups include readable articles, translations, word review state, daily quiz counts and AI match summaries. Unavailable sources are distinguished from empty ones.</p></div></article>
+<article id="v0.8.55">
+<div><strong>0.8.55</strong><small>Quiz 0.9.81 · Recite 0.2.43</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">学习稿、Pin 和资料库可在私有中心单独开启同步，正文也会随之传输。</p><p lang="en">Added opt-in sync for drafts, Pins and library items through a private hub. This channel includes the text of those items.</p></div></article>
+<article id="v0.8.54">
+<div><strong>0.8.54</strong><small>Quiz 0.9.81 · Recite 0.2.43</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">恢复原有界面和导航，结束前两版的界面试验。</p><p lang="en">Restored the earlier interface and navigation after two experimental builds.</p></div></article>
+<article id="v0.8.53">
+<div><strong>0.8.53</strong><small>Quiz 0.9.80 · Recite 0.2.42</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">试验精简导航，将次要操作收进分层入口。</p><p lang="en">Tested simpler navigation with secondary actions grouped in nested menus.</p></div></article>
+<article id="v0.8.52">
+<div><strong>0.8.52</strong><small>Quiz 0.9.79 · Recite 0.2.41</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">在三个面板试验半透明导航和阅读布局。</p><p lang="en">Tested translucent navigation and reading layouts across all three panels.</p></div></article>
+<article id="v0.8.51">
+<div><strong>0.8.51</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">把跨集授权确认移到面板内，加入设备角色纠正及队列冲突保护。</p><p lang="en">Moved cross-set confirmation into the panel. Added device role correction with checks for existing queues.</p></div></article>
+<article id="v0.8.50">
+<div><strong>0.8.50</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">从其他学习集启动同步时，可先自检已绑定中心，再单独确认开启同步。</p><p lang="en">When starting outside the hub, check access to the bound study set before separately confirming sync.</p></div></article>
+<article id="v0.8.49">
+<div><strong>0.8.49</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">引入全局数据中心。其他学习集可在授权自检后使用中心的同步卡。</p><p lang="en">Introduced a global data hub. Other study sets can use its sync cards after an authorized access check.</p></div></article>
+<article id="v0.8.48">
+<div><strong>0.8.48</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">统一日志、任务、题卡关联、背诵进度及刷题置顶的前台同步。正式库另支持新增专注记录。</p><p lang="en">Unified foreground sync for journals, tasks, question links, review progress and pinned questions. The production store also syncs new focus sessions.</p></div></article>
+<article id="v0.8.47">
+<div><strong>0.8.47</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">增加快照分块收发，收齐后再预览合并。支持分项核对进度差异和回退最近替换。</p><p lang="en">Added chunked snapshot transfer and merge previews after reassembly. Review progress differences individually and undo the latest replacement.</p></div></article>
+<article id="v0.8.46">
+<div><strong>0.8.46</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">增加本机备份目录、历史版本读回及摘要检查。</p><p lang="en">Added a local backup catalog with historical snapshots and digest checks on readback.</p></div></article>
+<article id="v0.8.45">
+<div><strong>0.8.45</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">恢复前保存备份，按预览补入缺失工作区记录。遇到同 ID 差异或活动计时器时停止。</p><p lang="en">Back up before restoring missing workspace records. Stop on conflicting IDs or a running timer.</p></div></article>
+<article id="v0.8.44">
+<div><strong>0.8.44</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">将专注同步、工作区备份与隔离恢复集中到同一入口。</p><p lang="en">Brought focus sync, workspace backup and isolated restore checks into one panel.</p></div></article>
+<article id="v0.8.43">
+<div><strong>0.8.43</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">资料保护与同步</small><small lang="en">Data protection and sync</small>
+<p lang="zh-CN">对同一天的学习日志做冲突预览，在隔离库保留双方 Markdown 全文。</p><p lang="en">Preview same-day journal conflicts while retaining both Markdown versions in an isolated database.</p></div></article>
+<article id="v0.8.42">
+<div><strong>0.8.42</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">更换回执字段，复制队列并保留旧记录，修复回执超出本机发布范围导致的停发。</p><p lang="en">Moved receipts to new fields and copied the queue without deleting old entries. Fixed stalled sends when receipts exceeded the published range.</p></div></article>
+<article id="v0.8.41">
+<div><strong>0.8.41</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">增加同步卡与队列诊断，显示绑定、分片范围和回执。</p><p lang="en">Added diagnostics for sync card bindings, queued chunks, published ranges and receipts.</p></div></article>
+<article id="v0.8.40">
+<div><strong>0.8.40</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">区分空历史和读回失败，补充正式库与隔离库检查。</p><p lang="en">Distinguished empty history from failed reads and checked which database is active.</p></div></article>
+<article id="v0.8.39">
+<div><strong>0.8.39</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">提供日常专注同步入口，默认关闭。开启后传递新完成会话的标题和计时数据。</p><p lang="en">Added opt-in daily focus sync for titles and timing data from newly completed sessions.</p></div></article>
+<article id="v0.8.38">
+<div><strong>0.8.38</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">支持连续自动写入和中断批次恢复，可在备份后模拟暂停。</p><p lang="en">Added continuous automatic writes and recovery of interrupted batches, with a pause after backup for testing.</p></div></article>
+<article id="v0.8.37">
+<div><strong>0.8.37</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">增加专注历史批量预览、合并前备份和按批回退。</p><p lang="en">Preview focus history in batches, save a pre-merge backup and roll back a batch.</p></div></article>
+<article id="v0.8.36">
+<div><strong>0.8.36</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">加入连续同步队列，离线完成的会话可在恢复连接后继续发布。</p><p lang="en">Queued completed sessions offline for publication when connectivity returns.</p></div></article>
+<article id="v0.8.35">
+<div><strong>0.8.35</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">同一会话有不同计时时保留双方版本，等待用户确认。</p><p lang="en">Kept both versions of a session with conflicting durations for manual resolution.</p></div></article>
+<article id="v0.8.34">
+<div><strong>0.8.34</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">可选择自动将读回的会话写入专注历史。</p><p lang="en">Added an option to write received sessions into focus history automatically.</p></div></article>
+<article id="v0.8.33">
+<div><strong>0.8.33</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">允许手动将隔离读回的会话合并到番茄钟历史并核对重复项。</p><p lang="en">Added manual merging from isolated storage into Pomodoro history with duplicate checks.</p></div></article>
+<article id="v0.8.32">
+<div><strong>0.8.32</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">修正验收包中存储模块缺少 compareAndSwap 接口的问题，保持表结构不变。</p><p lang="en">Fixed the missing compareAndSwap method in the bundled test store without changing the schema.</p></div></article>
+<article id="v0.8.31">
+<div><strong>0.8.31</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">试验按设备分卡发布真实会话，回读到隔离库。启动问题在下一版修复。</p><p lang="en">Tested publishing real sessions on separate device cards with isolated readback. The next build fixes a startup issue.</p></div></article>
+<article id="v0.8.30">
+<div><strong>0.8.30</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">专注记录</small><small lang="en">Focus sessions</small>
+<p lang="zh-CN">从 0.8.27 备份校验分支继续开发。可导出已完成专注会话，校验摘要并演练隔离恢复与回滚。</p><p lang="en">Resumed from the 0.8.27 backup branch. Export completed focus sessions, verify the digest and rehearse restore and rollback in isolation.</p></div></article>
+<article id="v0.8.29">
+<div><strong>0.8.29</strong><small>Quiz 0.9.80 · Recite 0.2.42</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">试卷原型支持题型、独立答案文档和核对时机选择。该方向随后暂停。</p><p lang="en">The exam prototype added question types, separate answer documents and a choice of when to check answers. Work on this branch was paused.</p></div></article>
+<article id="v0.8.28">
+<div><strong>0.8.28</strong><small>Quiz 0.9.79 · Recite 0.2.41</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">试卷原型可按学习集或文档选择现有题卡。</p><p lang="en">Prototyped practice papers assembled from existing question cards by study set or document.</p></div></article>
+<article id="v0.8.27">
+<div><strong>0.8.27</strong><small>Quiz 0.9.78 · Recite 0.2.40</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">切换前逐条核对学习稿、Pin 和资料库，支持用已保存备份切换。一次 Mac 切换有记录，真机回滚未执行。另有同号修订见下表。</p><p lang="en">Reconciled drafts, Pins and library records before switching stores. Added a saved-backup path. One Mac cutover was recorded without a device rollback. See the revision table below.</p></div></article>
+<article id="v0.8.26">
+<div><strong>0.8.26</strong><small>Quiz 0.9.77 · Recite 0.2.39</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">增加粘贴 JSON 备份切换与回滚入口，适配文件选择受限的面板。</p><p lang="en">Added pasted JSON as an alternative for cutover and rollback when the panel cannot select files.</p></div></article>
+<article id="v0.8.25">
+<div><strong>0.8.25</strong><small>Quiz 0.9.76 · Recite 0.2.38</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">核对旧记录并生成合并备份，要求重新读回核验。</p><p lang="en">Reconciled legacy records and required verification of the merged backup by reading it back.</p></div></article>
+<article id="v0.8.24">
+<div><strong>0.8.24</strong><small>Quiz 0.9.75 · Recite 0.2.37</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">正式包提供补入缺失旧记录的操作。检测到两边内容不同时保留双方，暂停切换。</p><p lang="en">The production package could fill missing legacy records. Divergent records were preserved and cutover paused.</p></div></article>
+<article id="v0.8.23">
+<div><strong>0.8.23</strong><small>Quiz 0.9.74 · Recite 0.2.36</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">提供正式库切换候选流程及带新增记录的回滚路径。</p><p lang="en">Introduced a candidate cutover flow and a rollback path that accounts for newly added records.</p></div></article>
+<article id="v0.8.22">
+<div><strong>0.8.22</strong><small>Quiz 0.9.73 · Recite 0.2.35</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">学习日志、任务和专注记录接入隔离工作区的异步保存。</p><p lang="en">Connected journals, tasks and focus records to asynchronous saves in the isolated workspace.</p></div></article>
+<article id="v0.8.21">
+<div><strong>0.8.21</strong><small>Quiz 0.9.72 · Recite 0.2.34</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">将工作区、复习进度与刷题置顶纳入统一快照，支持隔离恢复和回滚。</p><p lang="en">Combined workspace records, review progress and pinned questions in one snapshot for isolated restore and rollback.</p></div></article>
+<article id="v0.8.20">
+<div><strong>0.8.20</strong><small>Quiz 0.9.71 · Recite 0.2.33</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">在隔离 IndexedDB 中试验背诵评分与置顶持久化。</p><p lang="en">Tested persistence of review ratings and pins in an isolated IndexedDB database.</p></div></article>
+<article id="v0.8.19">
+<div><strong>0.8.19</strong><small>Quiz 0.9.70 · Recite 0.2.32</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">增加原生长摘录的读取与来源定位验收入口，完整展开及重启读回仍需设备验证。</p><p lang="en">Added controls to test long native excerpts and source navigation. Full expansion and readback after restart still need device verification.</p></div></article>
+<article id="v0.8.18">
+<div><strong>0.8.18</strong><small>Quiz 0.9.69 · Recite 0.2.31</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">新摘录缓存保存来源 ID、页码和短预览，需要时向 MarginNote 读取正文。</p><p lang="en">New excerpt entries keep source IDs, a page number and a short preview. Full text is requested from MarginNote on demand.</p></div></article>
+<article id="v0.8.17">
+<div><strong>0.8.17</strong><small>Quiz 0.9.68 · Recite 0.2.30</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">整合外刊请求返回 HTTP 403 时的回退路径与存储保护改动。</p><p lang="en">Combined the fallback for HTTP 403 article requests with storage safeguards.</p></div></article>
+<article id="v0.8.16">
+<div><strong>0.8.16</strong><small>Quiz 0.9.67 · Recite 0.2.29</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">在目录保护基础上增加原生关联核验。</p><p lang="en">Added native reference checks alongside catalog safeguards.</p></div></article>
+<article id="v0.8.15">
+<div><strong>0.8.15</strong><small>Quiz 0.9.66 · Recite 0.2.28</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">保护共享目录，避免小范围重读替换其他学习集的条目。</p><p lang="en">Protected shared catalogs so a narrow refresh does not replace entries from other study sets.</p></div></article>
+<article id="v0.8.14">
+<div><strong>0.8.14</strong><small>Quiz 0.9.65 · Recite 0.2.27</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">修正旧数据迁移预检的兼容性问题。</p><p lang="en">Adjusted compatibility checks in the legacy migration preflight.</p></div></article>
+<article id="v0.8.13">
+<div><strong>0.8.13</strong><small>Quiz 0.9.64 · Recite 0.2.26</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">加入原生摘录读回与迁移前检查，改进分页和补读。</p><p lang="en">Added native excerpt readback and migration preflight checks, with improvements to pagination and follow-up reads.</p></div></article>
+<article id="v0.8.12">
+<div><strong>0.8.12</strong><small>Quiz 0.9.63 · Recite 0.2.25</small></div>
+<div><small lang="zh-CN">工作区与原生资料</small><small lang="en">Workspace and native references</small>
+<p lang="zh-CN">在三个插件中装配存储适配层候选版，保留现有存储路径。</p><p lang="en">Wired a candidate storage adapter into all three plugins while retaining the existing storage path.</p></div></article>
+<article id="v0.8.11">
+<div><strong>0.8.11</strong><small>Quiz 0.9.62 · Recite 0.2.24</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">加强目录层级和刷题界面。同号修订涵盖整卡批注、富文本、断点续背、脑图目录和外刊双栏阅读。</p><p lang="en">Improved catalog hierarchy and quiz UI. Revisions added whole-card annotations, rich text, resume support, mind-map navigation and split reading.</p></div></article>
+<article id="v0.8.10">
+<div><strong>0.8.10</strong><small>Quiz 0.9.61 · Recite 0.2.23</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">加入用于隔离检查 IndexedDB 能力的安全探针。</p><p lang="en">Added an isolated probe for checking IndexedDB capabilities.</p></div></article>
+<article id="v0.8.9">
+<div><strong>0.8.9</strong><small>Quiz 0.9.60 · Recite 0.2.22</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">将知识点背诵接入刷题页签，适配原生卡片色板。</p><p lang="en">Added a knowledge review tab to Quiz and support for the native card palette.</p></div></article>
+<article id="v0.8.8">
+<div><strong>0.8.8</strong><small>Quiz 0.9.59 · Recite 0.2.21</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">把知识点背诵入口迁入刷题面板。</p><p lang="en">Moved the knowledge review entry into the Quiz panel.</p></div></article>
+<article id="v0.8.7">
+<div><strong>0.8.7</strong><small>Quiz 0.9.58 · Recite 0.2.20</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">精简落盘目录，按需重建详情，针对文档摘录重复增加分层去重。</p><p lang="en">Reduced stored catalog size, rebuilt details on demand and added layered deduplication for document excerpts.</p></div></article>
+<article id="v0.8.6">
+<div><strong>0.8.6</strong><small>Quiz 0.9.57 · Recite 0.2.19</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">对单键、分片和旧快照读出的目录按 ID 保序去重。</p><p lang="en">Deduplicated catalog IDs in their original order across single keys, chunks and old snapshots.</p></div></article>
+<article id="v0.8.5">
+<div><strong>0.8.5</strong><small>Quiz 0.9.56 · Recite 0.2.18</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">修正存储探针被其他面板遮挡的问题，增加关闭按钮。</p><p lang="en">Fixed probe visibility above other panels and added a close button.</p></div></article>
+<article id="v0.8.4">
+<div><strong>0.8.4</strong><small>Quiz 0.9.55 · Recite 0.2.17</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">在背诵助手试验 IndexedDB 可用性、容量和跨会话持久性。</p><p lang="en">Probed IndexedDB availability, capacity and persistence across Recite sessions.</p></div></article>
+<article id="v0.8.3">
+<div><strong>0.8.3</strong><small>Quiz 0.9.54 · Recite 0.2.16</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">增加可再生缓存的限定清理入口，允许重建目录以释放配额。</p><p lang="en">Added targeted cleanup of rebuildable caches and a catalog rebuild path to reclaim storage.</p></div></article>
+<article id="v0.8.2">
+<div><strong>0.8.2</strong><small>Quiz 0.9.53 · Recite 0.2.15</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">缩小知识点目录条目，处理残留分片和反复重读时的条目减少问题。</p><p lang="en">Reduced catalog entry size and addressed stale chunks and shrinking results after repeated refreshes.</p></div></article>
+<article id="v0.8.1">
+<div><strong>0.8.1</strong><small>Quiz 0.9.52 · Recite 0.2.14</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">统一更新模板与插件版本号，加入构建一致性检查。</p><p lang="en">Coordinated template and plugin version bumps with build consistency checks.</p></div></article>
+<article id="v0.8.0">
+<div><strong>0.8.0</strong><small>Quiz 0.9.51 · Recite 0.2.13</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">统一三插件构建流程，区分核心、协议、数据结构和插件版本。</p><p lang="en">Unified the three-plugin build process and separated core, protocol, schema and plugin versions.</p></div></article>
+<article id="v0.7.12">
+<div><strong>0.7.12</strong><small>Quiz 0.9.50 · Recite 0.2.12</small></div>
+<div><small lang="zh-CN">目录与基础工程</small><small lang="en">Catalog and foundations</small>
+<p lang="zh-CN">历史基线包含文档中心、AI 错题与知识点比对，以及知识点背诵。</p><p lang="en">Historical baseline with a document center, AI-assisted matching of mistakes to knowledge points and knowledge review.</p></div></article>
+<article >
+<div><strong>0.8.27</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">数据保存修复、干净重装包、存储指针恢复及第二次按钮修复。</p><p lang="en">Save fixes, a clean-install variant, storage pointer recovery and a follow-up fix for unresponsive controls.</p></div></article>
+<article >
+<div><strong>0.8.27</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">独立 IndexedDB 大件仓试验、迁移入口修复、索引重复告警和侧栏消失修复。</p><p lang="en">An experimental IndexedDB store for large items, a clearer migration entry and fixes for repeated index warnings and disappearing sidebars.</p></div></article>
+<article >
+<div><strong>0.8.27</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">自动备份与同步、iCloud 完整备份、导出兜底及备份覆盖校验。</p><p lang="en">Automatic backups and sync, full iCloud backup export, export fallback and coverage checks.</p></div></article>
+<article >
+<div><strong>0.8.27</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">精简界面、外刊联动、原生文档绑定及摘录互通。</p><p lang="en">Simplified controls, article links, native document binding and excerpt exchange.</p></div></article>
+<article >
+<div><strong>0.8.27</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">Import Everything 导出接力与排版修正、纸质书版心、A4 适配及词条修正。</p><p lang="en">Import Everything export handoff and layout fixes, book-style margins, A4 sizing and vocabulary corrections.</p></div></article>
+<article >
+<div><strong>0.8.27</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">STIX Two Text、中文衬线和仅中文使用衬线字体的排版变体。</p><p lang="en">Typography variants using STIX Two Text, Chinese serif fonts and serif styling limited to Chinese text.</p></div></article>
+<article >
+<div><strong>0.8.11</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">刷题界面升级与修复、目录合并、限定读取范围和层级强化。</p><p lang="en">Quiz interface updates and fixes, merged catalogs, scoped reads and deeper hierarchy support.</p></div></article>
+<article >
+<div><strong>0.8.11</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">修正插件图标，移除诊断探针，增加透明图标和 96 像素变体。</p><p lang="en">Corrected plugin icons, removed the diagnostic probe and added transparent and 96-pixel icon variants.</p></div></article>
+<article >
+<div><strong>0.8.11</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">整卡批注、侧栏展开、题目识别、学习进度及布局修复。</p><p lang="en">Whole-card annotation, sidebar expansion and fixes for question detection, progress tracking and layout.</p></div></article>
+<article >
+<div><strong>0.8.11</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">Markdown 与 HTML 渲染、内置 AI 修复、断点续背、上下文面板和脑图层级目录。</p><p lang="en">Markdown and HTML rendering, built-in AI fixes, resumable review, context panel fixes and a mind-map hierarchy.</p></div></article>
+<article >
+<div><strong>0.8.11</strong><small></small></div>
+<div><small lang="zh-CN">同号修订</small><small lang="en">Revisions sharing a version</small>
+<p lang="zh-CN">词形归类、文库与侧栏拖拽改进、窗口缩放、外刊沉浸阅读、左右分栏、Markdown 支持与 HTTP 403 回退。</p><p lang="en">Word-form grouping, library and sidebar refinements, window resizing and immersive side-by-side article reading, Markdown support and an HTTP 403 fallback.</p></div></article>
+<a href="#" lang="zh-CN">回到顶部 ↑</a><a href="#" lang="en">Back to top ↑</a>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const english = params.get('lang') === 'en';
+const input = document.querySelector('input');
+const rows = Array.from(document.querySelectorAll('article'));
+const toggle = document.getElementById('switch');
+if (english) {
+  document.documentElement.lang = 'en';
+  document.title = 'Changelog · MN StudyHub';
+  document.getElementById('home').href = './?lang=en';
+  toggle.textContent = '中文';
+  input.placeholder = 'Search a version or feature, e.g. 0.8.27, backup';
+  input.setAttribute('aria-label','Search versions or features');
+}
+function filter() {
+  const q = input.value.trim().toLowerCase();
+  let count = 0;
+  for (const row of rows) {
+    const matches = /^0\.\d+\.\d+$/.test(q)
+      ? (Array.from(row.firstElementChild.children).map(el => el.textContent).join(' ').match(/0\.\d+\.\d+/g) || []).includes(q)
+      : row.textContent.toLowerCase().includes(q);
+    row.hidden = !matches;
+    if (matches) count++;
+  }
+  document.querySelector('output').textContent = english ? count + (count === 1 ? ' entry' : ' entries') : count + ' 条记录';
+  const next = new URLSearchParams();
+  if (!english) next.set('lang','en');
+  if (q) next.set('q',input.value);
+  toggle.href = '?' + next.toString() + location.hash;
+}
+input.value = params.get('q') || '';
+input.addEventListener('input',filter);
+filter();
+</script>
+</html>

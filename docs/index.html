@@ -12,7 +12,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 s
 main { width: min(68rem, 100% - 2.5rem); margin: auto; }
 header { border-bottom: 1px solid var(--line); padding: 1.1rem 0; }
 header > div { width: min(68rem, 100% - 2.5rem); margin: auto; display: flex; justify-content: space-between; gap: 1rem; }
-header span, footer, .note { color: var(--muted); }
+footer, .note { color: var(--muted); }
 .hero { padding: clamp(3rem, 8vw, 6rem) 0 2.5rem; }
 h1, h2 { font-family: 'Songti SC', 'Noto Serif CJK SC', serif; line-height: 1.15; }
 h1 { font-size: clamp(3rem, 8vw, 6rem); letter-spacing: -.055em; margin: 0 0 1.2rem; }
@@ -33,64 +33,79 @@ fieldset label { display: block; padding: .35rem 0; }
 #quiz-result:empty { display: none; }
 footer { padding: 1.5rem 0 3rem; }
 @media (max-width: 42rem) { .layout { grid-template-columns: 1fr; } }
+header > div,.links { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; }
+a {color:var(--green); text-underline-offset:.25em}
+@media(max-width:42rem){header > div,.links{gap:.75rem} .rows li{gap:.5rem;flex-wrap:wrap}}
 </style>
 </head>
 <body>
-<header><div><strong>学习中枢</strong><span>MarginNote 插件预览</span></div></header>
+<header><div><strong>MN StudyHub</strong><div class="links"><a id="history" href="history.html"> <span data-en="Changelog">更新日志</span></a><a href="https://github.com/AllenG0818/mn-studyhub">GitHub ↗</a><a id="lang" href="?lang=en">English</a></div></div></header>
 <main>
   <section class="hero">
-    <h1>学习中枢</h1>
-    <p>从 MarginNote 的学习资料出发，记录专注、练习和背诵进度。</p>
-    <p class="note">以下为交互示例。页面只使用示例数据，刷新后还原。</p>
+    <h1> <span data-en="MN StudyHub">学习中枢</span></h1>
+    <p> <span data-en="Track focus sessions, practice questions and recall progress alongside your MarginNote materials.">从 MarginNote 的学习资料出发，记录专注、练习和背诵进度。</span></p>
+    <p class="note"> <span data-en="Try the controls below with sample data. Reload to reset.">以下为交互示例。页面只使用示例数据，刷新后还原。</span></p>
   </section>
   <nav aria-label="预览模块">
-    <button type="button" aria-pressed="true" aria-controls="study">学习记录</button>
-    <button type="button" aria-pressed="false" aria-controls="quiz">刷题</button>
-    <button type="button" aria-pressed="false" aria-controls="recite">背诵</button>
+    <button type="button" aria-pressed="true" aria-controls="study"> <span data-en="Study log">学习记录</span></button>
+    <button type="button" aria-pressed="false" aria-controls="quiz"> <span data-en="Quiz">刷题</span></button>
+    <button type="button" aria-pressed="false" aria-controls="recite"> <span data-en="Recall">背诵</span></button>
   </nav>
   <div class="layout">
     <div>
       <article id="study">
-        <h2>今日专注</h2>
+        <h2> <span data-en="Today’s focus">今日专注</span></h2>
         <ul class="rows" id="sessions">
-          <li><span>梳理复习提纲</span><strong>25 分钟</strong></li>
-          <li><span>回顾错题</span><strong>15 分钟</strong></li>
+          <li><span> <span data-en="Outline a study plan">梳理复习提纲</span></span><strong> <span data-en="25 min">25 分钟</span></strong></li>
+          <li><span> <span data-en="Review missed questions">回顾错题</span></span><strong> <span data-en="15 min">15 分钟</span></strong></li>
         </ul>
-        <p><button class="primary" type="button" id="add-session">添加示例记录</button></p>
+        <p><button class="primary" type="button" id="add-session"> <span data-en="Add a sample session">添加示例记录</span></button></p>
         <p id="session-status" class="note" role="status"></p>
       </article>
       <article id="quiz" hidden>
-        <h2>练习一题</h2>
+        <h2> <span data-en="Quick quiz">练习一题</span></h2>
         <form id="quiz-form">
           <fieldset>
-            <legend>哪种练习属于主动回忆？</legend>
-            <label><input type="radio" name="answer" value="reread" required> 反复阅读原文</label>
-            <label><input type="radio" name="answer" value="recall"> 合上资料后复述要点</label>
-            <label><input type="radio" name="answer" value="highlight"> 标记段落标题</label>
+            <legend> <span data-en="Which activity uses active recall?">哪种练习属于主动回忆？</span></legend>
+            <label><input type="radio" name="answer" value="reread" required> <span data-en="Reread the text">反复阅读原文</span></label>
+            <label><input type="radio" name="answer" value="recall"> <span data-en="Close the book and recall the main points">合上资料后复述要点</span></label>
+            <label><input type="radio" name="answer" value="highlight"> <span data-en="Highlight the headings">标记段落标题</span></label>
           </fieldset>
-          <button class="primary" type="submit">核对答案</button>
+          <button class="primary" type="submit"> <span data-en="Check answer">核对答案</span></button>
         </form>
         <p id="quiz-result" role="status"></p>
       </article>
       <article id="recite" hidden>
-        <h2>背诵卡片</h2>
-        <p>什么是间隔复习？</p>
-        <p id="card-answer" hidden>把复习分散到不同时间，并在后续复习中重新提取知识。</p>
-        <button class="primary" type="button" id="reveal" aria-controls="card-answer" aria-expanded="false">显示答案</button>
+        <h2> <span data-en="Flashcard">背诵卡片</span></h2>
+        <p> <span data-en="What is spaced repetition?">什么是间隔复习？</span></p>
+        <p id="card-answer" hidden> <span data-en="Review material at intervals, recalling it from memory each time.">把复习分散到不同时间，并在后续复习中重新提取知识。</span></p>
+        <button class="primary" type="button" id="reveal" aria-controls="card-answer" aria-expanded="false"> <span data-en="Show answer">显示答案</span></button>
       </article>
     </div>
     <aside aria-labelledby="storage-title">
-      <h2 id="storage-title">资料与进度</h2>
+      <h2 id="storage-title"> <span data-en="Data and progress">资料与进度</span></h2>
       <ul class="rows">
-        <li><span>原生文稿、脑图</span><strong>MarginNote</strong></li>
-        <li><span>插件进度与关联</span><strong>IndexedDB</strong></li>
+        <li><span> <span data-en="Documents and maps">原生文稿、脑图</span></span><strong>MarginNote</strong></li>
+        <li><span> <span data-en="Workspace progress and links">插件进度与关联</span></span><strong>IndexedDB</strong></li>
       </ul>
-      <p class="note">专注同步、备份校验和隔离恢复在插件内运行。</p>
+      <p class="note"> <span data-en="Focus sync, backup checks and isolated recovery run inside the plugins.">专注同步、备份校验和隔离恢复在插件内运行。</span></p>
     </aside>
   </div>
-  <footer>学习中枢 · 刷题 · 背诵助手</footer>
+  <footer> <span data-en="StudyHub · Quiz · Recite">学习中枢 · 刷题 · 背诵助手</span></footer>
 </main>
 <script>
+const english = new URLSearchParams(location.search).get('lang') === 'en';
+if (english) {
+  document.documentElement.lang = 'en';
+  document.title = 'MN StudyHub · Interactive demo';
+  document.querySelector('meta[name=description]').content = 'Explore a sample study log, quiz and flashcard.';
+  for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en;
+  document.querySelector('nav').setAttribute('aria-label','Demo sections');
+  document.getElementById('history').href = 'history.html?lang=en';
+  const language = document.getElementById('lang');
+  language.href = './';
+  language.textContent = '中文';
+}
 const navigation = document.querySelectorAll('nav button');
 for (const button of navigation) {
   button.addEventListener('click', () => {
@@ -106,17 +121,19 @@ document.getElementById('add-session').addEventListener('click', () => {
   const item = document.createElement('li');
   const title = document.createElement('span');
   const duration = document.createElement('strong');
-  title.textContent = '复述今天的知识点';
-  duration.textContent = '10 分钟';
+  title.textContent = english ? 'Recall today’s key ideas' : '复述今天的知识点';
+  duration.textContent = english ? '10 min' : '10 分钟';
   item.append(title, duration);
   sessions.append(item);
-  document.getElementById('session-status').textContent = `已添加示例。当前共 ${sessions.children.length} 条记录。`;
+  document.getElementById('session-status').textContent = english ? `Added a session. Total: ${sessions.children.length}.` : `已添加示例。当前共 ${sessions.children.length} 条记录。`;
 });
 const quizForm = document.getElementById('quiz-form');
 quizForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const answer = new FormData(quizForm).get('answer');
-  document.getElementById('quiz-result').textContent = answer === 'recall'
+  document.getElementById('quiz-result').textContent = english
+    ? (answer === 'recall' ? 'Correct! Recalling without looking exercises memory.' : 'Close the book and recall the main points.')
+    : answer === 'recall'
     ? '答对了。合上资料后复述，需要主动提取记忆。'
     : '正确答案是合上资料后复述要点。';
 });
@@ -125,7 +142,7 @@ const cardAnswer = document.getElementById('card-answer');
 reveal.addEventListener('click', () => {
   cardAnswer.hidden = !cardAnswer.hidden;
   reveal.setAttribute('aria-expanded', String(!cardAnswer.hidden));
-  reveal.textContent = cardAnswer.hidden ? '显示答案' : '收起答案';
+  reveal.textContent = english ? (cardAnswer.hidden ? 'Show answer' : 'Hide answer') : cardAnswer.hidden ? '显示答案' : '收起答案';
 });
 </script>
 </body>

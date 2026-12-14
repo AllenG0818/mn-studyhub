@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新日志 · MN StudyHub Changelog</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5% 3rem;max-width:68rem;background:#f4f1e8;color:#172720;font:1rem/1.65 system-ui,sans-serif}
+html[lang=zh-CN] body [lang=en],html[lang=en] body [lang=zh-CN],[hidden]{display:none}
+a{color:#224e3d;text-underline-offset:.22em}
+header,nav{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid #c8cec2}
+nav{position:sticky;top:0;background:#f4f1e8}
+h1{font:700 clamp(2.6rem,7vw,5rem)/1.2 Georgia,'Songti SC',serif;letter-spacing:-.04em;margin:2.5rem 0 1rem}
+p{margin:.3rem 0}small,output{color:#476156}small{display:block}
+input{border:1px solid #71857a;border-radius:.5rem;background:#fffdf7;padding:.6rem .85rem;font:inherit;max-width:100%;width:min(26rem,100%)}
+article{display:grid;grid-template-columns:14rem 1fr;gap:1rem;padding:1.4rem 0;border-bottom:1px solid #c8cec2;scroll-margin-top:10rem}
+article:target{background:#e7ece2}strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
+@media(max-width:700px){article{grid-template-columns:1fr;gap:.4rem}nav{gap:.45rem}article small{font-size:.84rem}}
+</style>
+<header><a id="home" href="./">← MN StudyHub</a><a href="https://github.com/AllenG0818/mn-studyhub/blob/main/CHANGELOG.md">GitHub ↗</a><a id="switch" href="?lang=en">English</a></header>
+<main>
+<h1 lang="zh-CN">更新日志</h1><h1 lang="en">Changelog</h1>
+<p lang="zh-CN">按中枢版本倒序排列，列出配套的刷题与背诵助手版本。同号修订收录在末尾。记录包含验收包和已暂停的原型，公开仓库仅提供部分模块。</p>
+<p lang="en">Newest StudyHub builds first, with matching Quiz and Recite versions. Same-number revisions appear at the end. Includes test builds and paused prototypes. Only selected modules are public.</p>
+<nav><input type="search" aria-label="搜索版本或功能" placeholder="搜索版本或功能，如 0.8.27、备份"><output aria-live="polite"></output></nav>
+<!-- entries -->
+<a href="#" lang="zh-CN">回到顶部 ↑</a><a href="#" lang="en">Back to top ↑</a>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const english = params.get('lang') === 'en';
+const input = document.querySelector('input');
+const rows = Array.from(document.querySelectorAll('article'));
+const toggle = document.getElementById('switch');
+if (english) {
+  document.documentElement.lang = 'en';
+  document.title = 'Changelog · MN StudyHub';
+  document.getElementById('home').href = './?lang=en';
+  toggle.textContent = '中文';
+  input.placeholder = 'Search a version or feature, e.g. 0.8.27, backup';
+  input.setAttribute('aria-label','Search versions or features');
+}
+function filter() {
+  const q = input.value.trim().toLowerCase();
+  let count = 0;
+  for (const row of rows) {
+    const matches = /^0\.\d+\.\d+$/.test(q)
+      ? (Array.from(row.firstElementChild.children).map(el => el.textContent).join(' ').match(/0\.\d+\.\d+/g) || []).includes(q)
+      : row.textContent.toLowerCase().includes(q);
+    row.hidden = !matches;
+    if (matches) count++;
+  }
+  document.querySelector('output').textContent = english ? count + (count === 1 ? ' entry' : ' entries') : count + ' 条记录';
+  const next = new URLSearchParams();
+  if (!english) next.set('lang','en');
+  if (q) next.set('q',input.value);
+  toggle.href = '?' + next.toString() + location.hash;
+}
+input.value = params.get('q') || '';
+input.addEventListener('input',filter);
+filter();
+</script>
+</html>
