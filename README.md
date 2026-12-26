@@ -2,6 +2,14 @@
 
 [在线体验](https://alleng0818.github.io/mn-studyhub/) · [English demo](https://alleng0818.github.io/mn-studyhub/?lang=en) · [更新日志 / Changelog](CHANGELOG.md) · [MIT](LICENSE)
 
+## V1.0 · 功能介绍 / Features
+
+[中文功能详解](FEATURES.md#中文介绍) · [English feature guide](FEATURES.md#english-guide)
+
+从 PDF 摘录到分章学习稿、医学查词、错题复盘与主动回忆。
+
+Follow a PDF excerpt into chapter notes, medical lookup, error analysis and active recall.
+
 ## 中文
 
 学习中枢将 MarginNote 中的资料与学习记录、刷题和背诵联系起来。公开仓库包含三个插件的共享 JavaScript 模块、测试及交互示例。你可以在浏览器中添加专注记录、核对一道选择题或翻看背诵卡。示例使用合成数据，刷新即可重置。
